@@ -1,7 +1,7 @@
 
 Pod::Spec.new do |spec|
   spec.name         = "HMCoreKit"
-  spec.version      = "0.0.1"
+  spec.version      = "0.0.2"
   spec.summary      = "基础核心库"
   spec.description  = <<-DESC
                     基础核心库

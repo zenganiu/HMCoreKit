@@ -65,6 +65,11 @@ public extension HMApp {
         return UIDevice.current.identifierForVendor?.uuidString
     }
 
+    /// 便捷判断：是否是纯正的 App Store 正式包
+    static var isAppStore: Bool {
+        return HMAppEnvironment.isAppStore
+    }
+
     // MARK: - 设备架构版本
 
     /// 设备架构版本(x86_64/ARM64)
