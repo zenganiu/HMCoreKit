@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A6B66BB2FDBE2D1008AF24D /* HMAppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6B66BA2FDBE2D1008AF24D /* HMAppEnvironment.swift */; };
 		39862B2324E0107B00DA4A1D /* BlockBarButtonItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39862B2224E0107B00DA4A1D /* BlockBarButtonItem.swift */; };
 		39C43F6D2442147700BBCEF7 /* HMCoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 39C43F632442147700BBCEF7 /* HMCoreKit.framework */; };
 		39C43F722442147700BBCEF7 /* HMCoreKitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C43F712442147700BBCEF7 /* HMCoreKitTests.swift */; };
@@ -76,6 +77,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0A6B66BA2FDBE2D1008AF24D /* HMAppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMAppEnvironment.swift; sourceTree = "<group>"; };
 		39862B2224E0107B00DA4A1D /* BlockBarButtonItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockBarButtonItem.swift; sourceTree = "<group>"; };
 		39C43F632442147700BBCEF7 /* HMCoreKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HMCoreKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		39C43F662442147700BBCEF7 /* HMCoreKit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HMCoreKit.h; sourceTree = "<group>"; };
@@ -212,6 +214,7 @@
 				41012EBC2449C25400D7EACC /* HM.swift */,
 				41012EBA2449C25400D7EACC /* HMFile.swift */,
 				41012EBB2449C25400D7EACC /* HMApp.swift */,
+				0A6B66BA2FDBE2D1008AF24D /* HMAppEnvironment.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -448,6 +451,7 @@
 				41012F292449C25400D7EACC /* BlockButton.swift in Sources */,
 				41012EFC2449C25400D7EACC /* HMApp.swift in Sources */,
 				41012F122449C25400D7EACC /* UIAlertController.swift in Sources */,
+				0A6B66BB2FDBE2D1008AF24D /* HMAppEnvironment.swift in Sources */,
 				41012F132449C25400D7EACC /* UIEdgeInsets.swift in Sources */,
 				41012F142449C25400D7EACC /* UIStoryboard.swift in Sources */,
 				41012F232449C25400D7EACC /* Calendar.swift in Sources */,
