@@ -124,45 +124,21 @@ public extension HM {
 
     /// 屏幕宽度
     static var width: CGFloat {
-        #if os(iOS)
-
-            if screenOrientation.isPortrait {
-                return UIScreen.main.bounds.size.width
-            } else {
-                return UIScreen.main.bounds.size.height
-            }
-
-        #elseif os(tvOS)
-
-            return UIScreen.main.bounds.size.width
-
-        #endif
+        return UIScreen.main.bounds.size.width
     }
 
     // MARK: - 屏幕高度
 
     /// 屏幕高度
     static var height: CGFloat {
-        #if os(iOS)
-
-            if screenOrientation.isPortrait {
-                return UIScreen.main.bounds.size.height
-            } else {
-                return UIScreen.main.bounds.size.width
-            }
-
-        #elseif os(tvOS)
-
-            return UIScreen.main.bounds.size.height
-
-        #endif
+        return UIScreen.main.bounds.size.height
     }
 
     // MARK: - 屏幕方向
 
     /// 屏幕方向
     static var screenOrientation: UIInterfaceOrientation {
-        return UIApplication.shared.statusBarOrientation
+        return HMApp.screenOrientation
     }
 
     // MARK: - 是否是刘海屏
