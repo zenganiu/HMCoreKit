@@ -136,7 +136,9 @@ public extension HMApp {
 
     /// 屏幕方向
     static var screenOrientation: UIInterfaceOrientation {
-        return UIApplication.shared.statusBarOrientation
+        let scene = UIApplication.shared.connectedScenes
+            .first { $0.activationState == .foregroundActive } as? UIWindowScene
+        return scene?.interfaceOrientation ?? .portrait
     }
 
     // MARK: - 屏幕宽度
@@ -173,7 +175,12 @@ public extension HMApp {
 
     /// 顶部状态栏高度
     static var screenStatusBarHeight: CGFloat {
-        return UIApplication.shared.statusBarFrame.height
+        guard let windowScene = UIApplication.shared.connectedScenes
+            .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene,
+            let manager = windowScene.statusBarManager else {
+            return 0
+        }
+        return manager.statusBarFrame.height
     }
 
     // MARK: - 不含状态栏屏幕高度
@@ -254,12 +261,10 @@ public extension HMApp {
 
     /// 获取应用keywindow
     static func keywindow() -> UIWindow? {
-        if #available(iOS 13.0, *) {
-            return UIApplication.shared.connectedScenes
-                .first { $0.activationState == .foregroundActive }
-                .map { $0 as? UIWindowScene }
-                .map { $0?.windows.first } ?? UIApplication.shared.keyWindow ?? nil
+        guard let scene = UIApplication.shared.connectedScenes
+            .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else {
+            return nil
         }
-        return UIApplication.shared.keyWindow ?? nil
+        return scene.keyWindow
     }
 }
