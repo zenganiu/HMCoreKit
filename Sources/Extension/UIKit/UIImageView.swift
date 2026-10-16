@@ -7,7 +7,17 @@
 //
 import UIKit
 
-extension HMNameSpace where Base == UIImageView {
+public extension UIImageView {
+    /// 便利初始化方法
+    /// - Parameters:
+    ///   - aImage: UIImage
+    ///   - mode: 显示方式，默认scaleAspectFill
+    convenience init(aImage: UIImage?, mode: UIView.ContentMode = .scaleAspectFill) {
+        self.init(image: aImage)
+        image = image
+        contentMode = mode
+    }
+
     // MARK: - 下载图片
 
     /// 下载图片
@@ -15,13 +25,13 @@ extension HMNameSpace where Base == UIImageView {
     /// - Parameter contentMode: 显示方式
     /// - Parameter placeholder: 占位图
     /// - Parameter completionHandler: 完成后回调
-    func download(
+    func hm_download(
         from url: URL,
         contentMode: UIView.ContentMode = .scaleAspectFit,
         placeholder: UIImage? = nil,
         completionHandler: ((UIImage?) -> Void)? = nil) {
-        base.image = placeholder
-        base.contentMode = contentMode
+        image = placeholder
+        self.contentMode = contentMode
         URLSession.shared.dataTask(with: url) { data, response, _ in
             guard
                 let httpURLResponse = response as? HTTPURLResponse, httpURLResponse.statusCode == 200,
@@ -33,7 +43,7 @@ extension HMNameSpace where Base == UIImageView {
                 return
             }
             DispatchQueue.main.async {
-                self.base.image = image
+                self.image = image
                 completionHandler?(image)
             }
         }.resume()
@@ -43,13 +53,13 @@ extension HMNameSpace where Base == UIImageView {
 
     /// 模糊
     /// - Parameter style: 风格
-    func blur(withStyle style: UIBlurEffect.Style = .light) {
+    func hm_blur(withStyle style: UIBlurEffect.Style = .light) {
         let blurEffect = UIBlurEffect(style: style)
         let blurEffectView = UIVisualEffectView(effect: blurEffect)
-        blurEffectView.frame = base.bounds
+        blurEffectView.frame = bounds
         blurEffectView.autoresizingMask = [.flexibleWidth, .flexibleHeight] // for supporting device rotation
-        base.addSubview(blurEffectView)
-        base.clipsToBounds = true
+        addSubview(blurEffectView)
+        clipsToBounds = true
     }
 
     // MARK: - 获取模糊图片
@@ -57,21 +67,9 @@ extension HMNameSpace where Base == UIImageView {
     /// 获取模糊图片
     /// - Parameter style: 风格
     @discardableResult
-    func blurred(withStyle style: UIBlurEffect.Style = .light) -> UIImageView {
-        let imgView = base
-        imgView.hm.blur(withStyle: style)
+    func hm_blurred(withStyle style: UIBlurEffect.Style = .light) -> UIImageView {
+        let imgView = self
+        imgView.hm_blur(withStyle: style)
         return imgView
-    }
-}
-
-public extension UIImageView {
-    /// 便利初始化方法
-    /// - Parameters:
-    ///   - aImage: UIImage
-    ///   - mode: 显示方式，默认scaleAspectFill
-    convenience init(aImage: UIImage?, mode: UIView.ContentMode = .scaleAspectFill) {
-        self.init(image: aImage)
-        image = image
-        contentMode = mode
     }
 }

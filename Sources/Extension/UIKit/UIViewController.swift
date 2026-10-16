@@ -159,7 +159,8 @@ public extension UIViewController {
     }
 }
 
-extension UIViewController: UIPopoverPresentationControllerDelegate {
+extension UIViewController: @retroactive UIAdaptivePresentationControllerDelegate {}
+extension UIViewController: @retroactive UIPopoverPresentationControllerDelegate {
     public func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle {
         return .popover
     }

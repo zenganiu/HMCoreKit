@@ -8,12 +8,12 @@
 
 import UIKit
 
-public extension HMNameSpace where Base: UIStoryboard {
+public extension UIStoryboard {
     /// 获取storyboard中控制器
     /// - Parameter name: storyboard名称
     /// - Parameter vc: 控制器类型
     /// - Parameter identifier: 标识符；nil为类名
-    static func initViewController<T: UIViewController>(name: String, vc: T.Type, identifier: String? = nil) -> T {
+    static func hm_initViewController<T: UIViewController>(name: String, vc: T.Type, identifier: String? = nil) -> T {
         let ident = identifier == nil ? T.hm_className : identifier!
         let bundle = Bundle(for: vc.self)
         if #available(iOS 13.0, *) {
