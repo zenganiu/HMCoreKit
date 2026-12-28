@@ -43,11 +43,13 @@ public extension UIImageView {
     /// - Parameter url: url
     /// - Parameter contentMode: 显示方式
     /// - Parameter placeholder: 占位图
+    /// - Parameter session: 发起请求的 URLSession，默认 `.shared`（便于单元测试注入）
     /// - Parameter completionHandler: 完成后回调（主线程）
     func hm_download(
         from url: URL,
         contentMode: UIView.ContentMode = .scaleAspectFit,
         placeholder: UIImage? = nil,
+        session: URLSession = .shared,
         completionHandler: ((UIImage?) -> Void)? = nil) {
         // 取消上一次未完成的请求
         hm_downloadTask?.cancel()
@@ -56,7 +58,7 @@ public extension UIImageView {
 
         image = placeholder
         self.contentMode = contentMode
-        let task = URLSession.shared.dataTask(with: url) { [weak self] data, response, _ in
+        let task = session.dataTask(with: url) { [weak self] data, response, _ in
             let downloadedImage: UIImage? = {
                 guard
                     let httpURLResponse = response as? HTTPURLResponse, httpURLResponse.statusCode == 200,

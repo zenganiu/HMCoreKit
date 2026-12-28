@@ -138,11 +138,11 @@ public extension UIButton {
     func hm_target(_ action: @escaping UIButtonTargetClosure) {
         targetClosure = action
         // UIControl 不会对相同的 target/action 去重，重复调用会触发多次，先移除旧的
-        removeTarget(self, action: #selector(UIButton.targetAction), for: .touchUpInside)
-        addTarget(self, action: #selector(UIButton.targetAction), for: .touchUpInside)
+        removeTarget(self, action: #selector(UIButton.targetAction(_:)), for: .touchUpInside)
+        addTarget(self, action: #selector(UIButton.targetAction(_:)), for: .touchUpInside)
     }
 
-    @objc private func targetAction() {
+    @objc private func targetAction(_ sender: UIButton) {
         guard let targetClosure = targetClosure else { return }
         targetClosure()
     }

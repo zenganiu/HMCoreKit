@@ -9,10 +9,16 @@
 /* Begin PBXBuildFile section */
 		0A6B66BB2FDBE2D1008AF24D /* HMAppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6B66BA2FDBE2D1008AF24D /* HMAppEnvironment.swift */; };
 		0A6F58B130E23AA300F39A53 /* CHANGELOG.md in Resources */ = {isa = PBXBuildFile; fileRef = 0A6F58B030E23AA200F39A53 /* CHANGELOG.md */; };
+		0EF614CA366024A681574478 /* HMAppCallTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B824F34B63FDE1B4AF6B6930 /* HMAppCallTest.swift */; };
+		25F9A3DC73A698541FD3FEEA /* UIImageViewExtensionTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC96F871AE77C9B3787263 /* UIImageViewExtensionTest.swift */; };
+		2C6AA2BFBFC7BF81281F3EE4 /* UIColorExtensionTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C893531BC5162B738E0380 /* UIColorExtensionTest.swift */; };
+		33CBB2DA91397A110F78C346 /* UIViewLayerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BC6853FF089D7B27E99230 /* UIViewLayerTest.swift */; };
+		348A081CD3A5CF535260FC19 /* UIButtonExtensionTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F80BB2EEB183DB7DEA4C9B81 /* UIButtonExtensionTest.swift */; };
 		39862B2324E0107B00DA4A1D /* BlockBarButtonItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39862B2224E0107B00DA4A1D /* BlockBarButtonItem.swift */; };
 		39C43F6D2442147700BBCEF7 /* HMCoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 39C43F632442147700BBCEF7 /* HMCoreKit.framework */; };
 		39C43F722442147700BBCEF7 /* HMCoreKitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C43F712442147700BBCEF7 /* HMCoreKitTests.swift */; };
 		39C43F742442147700BBCEF7 /* HMCoreKit.h in Headers */ = {isa = PBXBuildFile; fileRef = 39C43F662442147700BBCEF7 /* HMCoreKit.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		3BFDADD762BD1C68927FE60F /* NSAttributedStringExtensionTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E6FA82382136820BD402B0 /* NSAttributedStringExtensionTest.swift */; };
 		41012EFB2449C25400D7EACC /* HMFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EBA2449C25400D7EACC /* HMFile.swift */; };
 		41012EFC2449C25400D7EACC /* HMApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EBB2449C25400D7EACC /* HMApp.swift */; };
 		41012EFD2449C25400D7EACC /* HM.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EBC2449C25400D7EACC /* HM.swift */; };
@@ -64,6 +70,8 @@
 		41012F2D2449C3D000D7EACC /* HMCoreKit.podspec in Resources */ = {isa = PBXBuildFile; fileRef = 41012F2C2449C3D000D7EACC /* HMCoreKit.podspec */; };
 		414743F024A1EC7B00F924F8 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 414743EF24A1EC7B00F924F8 /* README.md */; };
 		41CFBA0225BFAAE80024260D /* IntExtensionTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41CFBA0125BFAAE80024260D /* IntExtensionTest.swift */; };
+		5B7918C21B95123563BD9322 /* UIDeviceExtensionTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D671A55F68AE92216AE29DA8 /* UIDeviceExtensionTest.swift */; };
+		EF2BCD56F571EDDA95CDD931 /* StringExtensionTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B96A65B435E8A7C29C6EB70E /* StringExtensionTest.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -77,8 +85,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		00BC6853FF089D7B27E99230 /* UIViewLayerTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIViewLayerTest.swift; sourceTree = "<group>"; };
 		0A6B66BA2FDBE2D1008AF24D /* HMAppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMAppEnvironment.swift; sourceTree = "<group>"; };
 		0A6F58B030E23AA200F39A53 /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
+		33CC96F871AE77C9B3787263 /* UIImageViewExtensionTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIImageViewExtensionTest.swift; sourceTree = "<group>"; };
 		39862B2224E0107B00DA4A1D /* BlockBarButtonItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockBarButtonItem.swift; sourceTree = "<group>"; };
 		39C43F632442147700BBCEF7 /* HMCoreKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HMCoreKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		39C43F662442147700BBCEF7 /* HMCoreKit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HMCoreKit.h; sourceTree = "<group>"; };
@@ -137,6 +147,12 @@
 		41012F2C2449C3D000D7EACC /* HMCoreKit.podspec */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = HMCoreKit.podspec; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
 		414743EF24A1EC7B00F924F8 /* README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		41CFBA0125BFAAE80024260D /* IntExtensionTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntExtensionTest.swift; sourceTree = "<group>"; };
+		B824F34B63FDE1B4AF6B6930 /* HMAppCallTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HMAppCallTest.swift; sourceTree = "<group>"; };
+		B96A65B435E8A7C29C6EB70E /* StringExtensionTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StringExtensionTest.swift; sourceTree = "<group>"; };
+		D2C893531BC5162B738E0380 /* UIColorExtensionTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIColorExtensionTest.swift; sourceTree = "<group>"; };
+		D4E6FA82382136820BD402B0 /* NSAttributedStringExtensionTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NSAttributedStringExtensionTest.swift; sourceTree = "<group>"; };
+		D671A55F68AE92216AE29DA8 /* UIDeviceExtensionTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIDeviceExtensionTest.swift; sourceTree = "<group>"; };
+		F80BB2EEB183DB7DEA4C9B81 /* UIButtonExtensionTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIButtonExtensionTest.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +174,25 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		03DCA153B7A8F02B2BE3C0FA /* Foundation */ = {
+			isa = PBXGroup;
+			children = (
+				B96A65B435E8A7C29C6EB70E /* StringExtensionTest.swift */,
+				D4E6FA82382136820BD402B0 /* NSAttributedStringExtensionTest.swift */,
+			);
+			name = Foundation;
+			path = Foundation;
+			sourceTree = "<group>";
+		};
+		1C6DCDF1C963C3BD5507B504 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B824F34B63FDE1B4AF6B6930 /* HMAppCallTest.swift */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
 		39C43F592442147700BBCEF7 = {
 			isa = PBXGroup;
 			children = (
@@ -195,6 +230,7 @@
 				41CFBA0525BFAAF60024260D /* Extension */,
 				39C43F712442147700BBCEF7 /* HMCoreKitTests.swift */,
 				39C43F732442147700BBCEF7 /* Info.plist */,
+				1C6DCDF1C963C3BD5507B504 /* App */,
 			);
 			path = HMCoreKitTests;
 			sourceTree = "<group>";
@@ -300,8 +336,23 @@
 			isa = PBXGroup;
 			children = (
 				41CFBA0125BFAAE80024260D /* IntExtensionTest.swift */,
+				03DCA153B7A8F02B2BE3C0FA /* Foundation */,
+				F1A306420B1E995ACE71BE44 /* UIKit */,
 			);
 			path = Extension;
+			sourceTree = "<group>";
+		};
+		F1A306420B1E995ACE71BE44 /* UIKit */ = {
+			isa = PBXGroup;
+			children = (
+				F80BB2EEB183DB7DEA4C9B81 /* UIButtonExtensionTest.swift */,
+				33CC96F871AE77C9B3787263 /* UIImageViewExtensionTest.swift */,
+				D2C893531BC5162B738E0380 /* UIColorExtensionTest.swift */,
+				D671A55F68AE92216AE29DA8 /* UIDeviceExtensionTest.swift */,
+				00BC6853FF089D7B27E99230 /* UIViewLayerTest.swift */,
+			);
+			name = UIKit;
+			path = UIKit;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -475,6 +526,14 @@
 			files = (
 				39C43F722442147700BBCEF7 /* HMCoreKitTests.swift in Sources */,
 				41CFBA0225BFAAE80024260D /* IntExtensionTest.swift in Sources */,
+				EF2BCD56F571EDDA95CDD931 /* StringExtensionTest.swift in Sources */,
+				3BFDADD762BD1C68927FE60F /* NSAttributedStringExtensionTest.swift in Sources */,
+				348A081CD3A5CF535260FC19 /* UIButtonExtensionTest.swift in Sources */,
+				25F9A3DC73A698541FD3FEEA /* UIImageViewExtensionTest.swift in Sources */,
+				2C6AA2BFBFC7BF81281F3EE4 /* UIColorExtensionTest.swift in Sources */,
+				5B7918C21B95123563BD9322 /* UIDeviceExtensionTest.swift in Sources */,
+				33CBB2DA91397A110F78C346 /* UIViewLayerTest.swift in Sources */,
+				0EF614CA366024A681574478 /* HMAppCallTest.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -540,7 +599,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 15;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -597,7 +656,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 15;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
