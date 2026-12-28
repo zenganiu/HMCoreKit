@@ -8,12 +8,12 @@
 
 import UIKit
 
-public extension HMNameSpace where Base: UIDevice {
+public extension UIDevice {
     // MARK: - 强制屏幕旋转
 
     /// 强制屏幕旋转
     /// - Parameter orientation: 旋转方向
-    func forceRotateOrientation(orientation: UIInterfaceOrientation) {
+    func hm_forceRotateOrientation(orientation: UIInterfaceOrientation) {
         let value = NSNumber(value: orientation.rawValue)
         UIDevice.current.setValue(value, forKey: "orientation")
     }
@@ -21,14 +21,14 @@ public extension HMNameSpace where Base: UIDevice {
     // MARK: - 是否是iPad
 
     /// 设备是否是iPad
-    static func isPad() -> Bool {
+    static func hm_isPad() -> Bool {
         return UIDevice.current.userInterfaceIdiom == UIUserInterfaceIdiom.pad
     }
 
     // MARK: - 是否是iPhone
 
     /// 设备是否是iPhone
-    static func isPhone() -> Bool {
+    static func hm_isPhone() -> Bool {
         return UIDevice.current.userInterfaceIdiom == UIUserInterfaceIdiom.phone
     }
 
@@ -36,28 +36,28 @@ public extension HMNameSpace where Base: UIDevice {
 
     /// 设备系统语言,默认为en
     /// - Returns: 系统语言
-    static func deviceLanguage() -> String {
+    static func hm_deviceLanguage() -> String {
         return Bundle.main.preferredLocalizations[0]
     }
 
     // MARK: - 设备名称
 
     /// 设备名称
-    static func deviceName() -> String {
+    static func hm_deviceName() -> String {
         return UIDevice.current.name
     }
 
     // MARK: - 设备版本(Float)
 
     /// 设备版本(Float)
-    static func systemFloatVersion() -> Float {
-        return (systemVersion() as NSString).floatValue
+    static func hm_systemFloatVersion() -> Float {
+        return (hm_systemVersion() as NSString).floatValue
     }
 
     // MARK: - 设备版本(String)
 
     /// 设备版本(String)
-    static func systemVersion() -> String {
+    static func hm_systemVersion() -> String {
         return UIDevice.current.systemVersion
     }
 
@@ -65,21 +65,21 @@ public extension HMNameSpace where Base: UIDevice {
 
     /// 设备系统名称 (iOS)
     /// - Returns: 名称
-    static func systemName() -> String {
+    static func hm_systemName() -> String {
         return UIDevice.current.systemName
     }
 
     // MARK: - UUID
 
     /// UUID
-    static func uuid() -> String? {
+    static func hm_uuid() -> String? {
         return UIDevice.current.identifierForVendor?.uuidString
     }
 
     // MARK: - 获取iOS设备型号
 
     /// 获取iOS设备型号
-    static var modelName: String {
+    static var hm_modelName: String {
         var systemInfo = utsname()
         uname(&systemInfo)
         let machineMirror = Mirror(reflecting: systemInfo.machine)
@@ -94,6 +94,7 @@ public extension HMNameSpace where Base: UIDevice {
         case "iPod4,1": return "iPod Touch 4"
         case "iPod5,1": return "iPod Touch (5 Gen)"
         case "iPod7,1": return "iPod Touch 6"
+        case "iPod9,1": return "iPod Touch 7"
         case "iPhone3,1", "iPhone3,2", "iPhone3,3": return "iPhone 4"
         case "iPhone4,1": return "iPhone 4s"
         case "iPhone5,1": return "iPhone 5"
@@ -120,6 +121,37 @@ public extension HMNameSpace where Base: UIDevice {
         case "iPhone12,1": return "iPhone 11"
         case "iPhone12,3": return "iPhone 11 Pro"
         case "iPhone12,5": return "iPhone 11 Pro Max"
+        case "iPhone12,8": return "iPhone SE (2nd Gen)"
+        case "iPhone13,1": return "iPhone 12 mini"
+        case "iPhone13,2": return "iPhone 12"
+        case "iPhone13,3": return "iPhone 12 Pro"
+        case "iPhone13,4": return "iPhone 12 Pro Max"
+        case "iPhone14,2": return "iPhone 13 Pro"
+        case "iPhone14,3": return "iPhone 13 Pro Max"
+        case "iPhone14,4": return "iPhone 13 mini"
+        case "iPhone14,5": return "iPhone 13"
+        case "iPhone14,6": return "iPhone SE (3rd Gen)"
+        case "iPhone14,7": return "iPhone 14"
+        case "iPhone14,8": return "iPhone 14 Plus"
+        case "iPhone15,2": return "iPhone 14 Pro"
+        case "iPhone15,3": return "iPhone 14 Pro Max"
+        case "iPhone15,4": return "iPhone 15"
+        case "iPhone15,5": return "iPhone 15 Plus"
+        case "iPhone16,1": return "iPhone 15 Pro"
+        case "iPhone16,2": return "iPhone 15 Pro Max"
+        case "iPhone17,1": return "iPhone 16 Pro"
+        case "iPhone17,2": return "iPhone 16 Pro Max"
+        case "iPhone17,3": return "iPhone 16"
+        case "iPhone17,4": return "iPhone 16 Plus"
+        case "iPhone17,5": return "iPhone 16e"
+        case "iPhone18,1": return "iPhone 17 Pro"
+        case "iPhone18,2": return "iPhone 17 Pro Max"
+        case "iPhone18,3": return "iPhone 17"
+        case "iPhone18,4": return "iPhone Air"
+        case "iPhone18,5": return "iPhone 17e"
+        case "iPhone19,2": return "iPhone 18 Pro"
+        case "iPhone19,3", "iPhone19,7": return "iPhone 18 Pro Max"
+        case "iPhone19,4": return "iPhone Duo"
         case "iPad1,1": return "iPad"
         case "iPad1,2": return "iPad 3G"
         case "iPad2,1", "iPad2,2", "iPad2,3", "iPad2,4": return "iPad 2"
@@ -133,10 +165,46 @@ public extension HMNameSpace where Base: UIDevice {
         case "iPad5,3", "iPad5,4": return "iPad Air 2"
         case "iPad6,3", "iPad6,4": return "iPad Pro 9.7"
         case "iPad6,7", "iPad6,8": return "iPad Pro 12.9"
+        case "iPad6,11", "iPad6,12": return "iPad 5"
+        case "iPad7,1", "iPad7,2": return "iPad Pro 12.9 (2nd Gen)"
+        case "iPad7,3", "iPad7,4": return "iPad Pro 10.5"
+        case "iPad7,5", "iPad7,6": return "iPad 6"
+        case "iPad7,11", "iPad7,12": return "iPad 7"
+        case "iPad8,1", "iPad8,2", "iPad8,3", "iPad8,4": return "iPad Pro 11 (1st Gen)"
+        case "iPad8,5", "iPad8,6", "iPad8,7", "iPad8,8": return "iPad Pro 12.9 (3rd Gen)"
+        case "iPad8,9", "iPad8,10": return "iPad Pro 11 (2nd Gen)"
+        case "iPad8,11", "iPad8,12": return "iPad Pro 12.9 (4th Gen)"
+        case "iPad11,1", "iPad11,2": return "iPad Mini 5"
+        case "iPad11,3", "iPad11,4": return "iPad Air 3"
+        case "iPad11,6", "iPad11,7": return "iPad 8"
+        case "iPad12,1", "iPad12,2": return "iPad 9"
+        case "iPad13,1", "iPad13,2": return "iPad Air 4"
+        case "iPad13,4", "iPad13,5", "iPad13,6", "iPad13,7": return "iPad Pro 11 (3rd Gen)"
+        case "iPad13,8", "iPad13,9", "iPad13,10", "iPad13,11": return "iPad Pro 12.9 (5th Gen)"
+        case "iPad13,16", "iPad13,17": return "iPad Air 5"
+        case "iPad13,18", "iPad13,19": return "iPad 10"
+        case "iPad14,1", "iPad14,2": return "iPad Mini 6"
+        case "iPad14,3", "iPad14,4": return "iPad Pro 11 (4th Gen, M2)"
+        case "iPad14,5", "iPad14,6": return "iPad Pro 12.9 (6th Gen, M2)"
+        case "iPad14,8", "iPad14,9": return "iPad Air 11 (M2)"
+        case "iPad14,10", "iPad14,11": return "iPad Air 13 (M2)"
+        case "iPad15,3", "iPad15,4": return "iPad Air 11 (M3)"
+        case "iPad15,5", "iPad15,6": return "iPad Air 13 (M3)"
+        case "iPad15,7", "iPad15,8": return "iPad (A16)"
+        case "iPad16,1", "iPad16,2": return "iPad Mini 7 (A17 Pro)"
+        case "iPad16,3", "iPad16,4": return "iPad Pro 11 (M4)"
+        case "iPad16,5", "iPad16,6": return "iPad Pro 13 (M4)"
+        case "iPad16,8", "iPad16,9": return "iPad Air 11 (M4)"
+        case "iPad16,10", "iPad16,11": return "iPad Air 13 (M4)"
+        case "iPad17,1", "iPad17,2": return "iPad Pro 11 (M5)"
+        case "iPad17,3", "iPad17,4": return "iPad Pro 13 (M5)"
         case "AppleTV2,1": return "Apple TV 2"
         case "AppleTV3,1", "AppleTV3,2": return "Apple TV 3"
         case "AppleTV5,3": return "Apple TV 4"
-        case "i386", "x86_64": return "Simulator"
+        case "AppleTV6,2": return "Apple TV 4K (1st Gen)"
+        case "AppleTV11,1": return "Apple TV 4K (2nd Gen)"
+        case "AppleTV14,1": return "Apple TV 4K (3rd Gen)"
+        case "i386", "x86_64", "arm64": return "Simulator"
         default: return identifier
         }
     }

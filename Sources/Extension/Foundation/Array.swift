@@ -11,9 +11,10 @@ import Foundation
 public extension Array {
     // MARK: - 获取数组子集
 
-    /// 安全获取数组子集
+    /// 安全获取数组子集（count<=0返回空数组，超出个数返回全部）
     /// - Parameter count: 个数
     func hm_safeGet(count: Int) -> Array {
+        guard count > 0 else { return [] }
         if count < self.count { return Array(self[0 ..< count]) }
         return Array(self)
     }

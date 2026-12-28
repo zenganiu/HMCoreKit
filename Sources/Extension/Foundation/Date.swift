@@ -8,7 +8,6 @@
 
 import Foundation
 
-extension Date: HMNameSpaceCompatible {}
 
 // MARK: - 属性
 
@@ -283,94 +282,94 @@ public extension Date {
 
 // MARK: - 方法
 
-public extension HMNameSpace where Base == Date {
+public extension Date {
     // MARK: - 转换成字符串时间
 
     /// 转换成字符串时间
-    /// - Parameter format: 时间格式
-    func toString(format: String = "YYYY-MM-dd HH:mm:ss") -> String {
+    /// - Parameter format: 时间格式（yyyy为日历年；勿用YYYY，那是周年份，跨年会出错）
+    func hm_toString(format: String = "yyyy-MM-dd HH:mm:ss") -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = format
-        let timeStr = formatter.string(from: base)
+        let timeStr = formatter.string(from: self)
         return timeStr
     }
 
     // MARK: - 毫秒级时间戳
 
-    /// 毫秒级时间戳
-    func milliStamp() -> UInt64 {
-        return UInt64(base.timeIntervalSince1970 * 1000)
+    /// 毫秒级时间戳（1970年之前的日期返回0）
+    func hm_milliStamp() -> UInt64 {
+        return UInt64(max(0, self.timeIntervalSince1970 * 1000))
     }
 
     // MARK: - 秒级时间戳
 
-    /// 秒级时间戳
-    func timeStamp() -> UInt64 {
-        return UInt64(base.timeIntervalSince1970)
+    /// 秒级时间戳（1970年之前的日期返回0）
+    func hm_timeStamp() -> UInt64 {
+        return UInt64(max(0, self.timeIntervalSince1970))
     }
 
     // MARK: - 改变时间
 
-    func adding(_ component: Calendar.Component, value: Int) -> Date {
-        return base.hm_calendar.date(byAdding: component, value: value, to: base)!
+    func hm_adding(_ component: Calendar.Component, value: Int) -> Date {
+        return self.hm_calendar.date(byAdding: component, value: value, to: self) ?? self
     }
 
     ///     let date = Date() // "Jan 12, 2017, 7:07 PM"
-    ///     let date2 = date.changing(.minute, value: 10) // "Jan 12, 2017, 6:10 PM"
-    ///     let date3 = date.changing(.day, value: 4) // "Jan 4, 2017, 7:07 PM"
-    ///     let date4 = date.changing(.month, value: 2) // "Feb 12, 2017, 7:07 PM"
-    ///     let date5 = date.changing(.year, value: 2000) // "Jan 12, 2000, 7:07 PM"
+    ///     let date2 = date.hm_changingOrNil(.minute, value: 10) // "Jan 12, 2017, 6:10 PM"
+    ///     let date3 = date.hm_changingOrNil(.day, value: 4) // "Jan 4, 2017, 7:07 PM"
+    ///     let date4 = date.hm_changingOrNil(.month, value: 2) // "Feb 12, 2017, 7:07 PM"
+    ///     let date5 = date.hm_changingOrNil(.year, value: 2000) // "Jan 12, 2000, 7:07 PM"
     ///
     /// - Parameters:
     ///   - component: component type.
     ///   - value: new value of compnenet to change.
     /// - Returns: original date after changing given component to given value.
-    func changing(_ component: Calendar.Component, value: Int) -> Date? {
+    func hm_changingOrNil(_ component: Calendar.Component, value: Int) -> Date? {
         switch component {
         case .nanosecond:
-            let allowedRange = base.hm_calendar.range(of: .nanosecond, in: .second, for: base)!
+            let allowedRange = self.hm_calendar.range(of: .nanosecond, in: .second, for: self)!
             guard allowedRange.contains(value) else { return nil }
-            let currentNanoseconds = base.hm_calendar.component(.nanosecond, from: base)
+            let currentNanoseconds = self.hm_calendar.component(.nanosecond, from: self)
             let nanosecondsToAdd = value - currentNanoseconds
-            return base.hm_calendar.date(byAdding: .nanosecond, value: nanosecondsToAdd, to: base)
+            return self.hm_calendar.date(byAdding: .nanosecond, value: nanosecondsToAdd, to: self)
         case .second:
-            let allowedRange = base.hm_calendar.range(of: .second, in: .minute, for: base)!
+            let allowedRange = self.hm_calendar.range(of: .second, in: .minute, for: self)!
             guard allowedRange.contains(value) else { return nil }
-            let currentSeconds = base.hm_calendar.component(.second, from: base)
+            let currentSeconds = self.hm_calendar.component(.second, from: self)
             let secondsToAdd = value - currentSeconds
-            return base.hm_calendar.date(byAdding: .second, value: secondsToAdd, to: base)
+            return self.hm_calendar.date(byAdding: .second, value: secondsToAdd, to: self)
         case .minute:
-            let allowedRange = base.hm_calendar.range(of: .minute, in: .hour, for: base)!
+            let allowedRange = self.hm_calendar.range(of: .minute, in: .hour, for: self)!
             guard allowedRange.contains(value) else { return nil }
-            let currentMinutes = base.hm_calendar.component(.minute, from: base)
+            let currentMinutes = self.hm_calendar.component(.minute, from: self)
             let minutesToAdd = value - currentMinutes
-            return base.hm_calendar.date(byAdding: .minute, value: minutesToAdd, to: base)
+            return self.hm_calendar.date(byAdding: .minute, value: minutesToAdd, to: self)
         case .hour:
-            let allowedRange = base.hm_calendar.range(of: .hour, in: .day, for: base)!
+            let allowedRange = self.hm_calendar.range(of: .hour, in: .day, for: self)!
             guard allowedRange.contains(value) else { return nil }
-            let currentHour = base.hm_calendar.component(.hour, from: base)
+            let currentHour = self.hm_calendar.component(.hour, from: self)
             let hoursToAdd = value - currentHour
-            return base.hm_calendar.date(byAdding: .hour, value: hoursToAdd, to: base)
+            return self.hm_calendar.date(byAdding: .hour, value: hoursToAdd, to: self)
         case .day:
-            let allowedRange = base.hm_calendar.range(of: .day, in: .month, for: base)!
+            let allowedRange = self.hm_calendar.range(of: .day, in: .month, for: self)!
             guard allowedRange.contains(value) else { return nil }
-            let currentDay = base.hm_calendar.component(.day, from: base)
+            let currentDay = self.hm_calendar.component(.day, from: self)
             let daysToAdd = value - currentDay
-            return base.hm_calendar.date(byAdding: .day, value: daysToAdd, to: base)
+            return self.hm_calendar.date(byAdding: .day, value: daysToAdd, to: self)
         case .month:
-            let allowedRange = base.hm_calendar.range(of: .month, in: .year, for: base)!
+            let allowedRange = self.hm_calendar.range(of: .month, in: .year, for: self)!
             guard allowedRange.contains(value) else { return nil }
-            let currentMonth = base.hm_calendar.component(.month, from: base)
+            let currentMonth = self.hm_calendar.component(.month, from: self)
             let monthsToAdd = value - currentMonth
-            return base.hm_calendar.date(byAdding: .month, value: monthsToAdd, to: base)
+            return self.hm_calendar.date(byAdding: .month, value: monthsToAdd, to: self)
         case .year:
             guard value > 0 else { return nil }
-            let currentYear = base.hm_calendar.component(.year, from: base)
+            let currentYear = self.hm_calendar.component(.year, from: self)
             let yearsToAdd = value - currentYear
-            return base.hm_calendar.date(byAdding: .year, value: yearsToAdd, to: base)
+            return self.hm_calendar.date(byAdding: .year, value: yearsToAdd, to: self)
         default:
-            return base.hm_calendar.date(bySetting: component, value: value, of: base)
+            return self.hm_calendar.date(bySetting: component, value: value, of: self)
         }
     }
 }

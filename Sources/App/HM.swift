@@ -13,7 +13,7 @@ public enum HM {
     // MARK: - 始终输出日志，true始终输出
 
     /// 始终输出日志，true始终输出
-    static var isAlwaysLogger: Bool = false
+    public static var isAlwaysLogger: Bool = false
 }
 
 // MARK: - 全局函数
@@ -24,7 +24,7 @@ public extension HM {
     /// 查找当前显示的控制器
     static func topVC() -> UIViewController? {
         // 获取根视图控制器
-        guard let window = UIApplication.shared.keyWindow, let rootVC = window.rootViewController else {
+        guard let window = HMApp.keywindow(), let rootVC = window.rootViewController else {
             return nil
         }
         // 查找最顶层的VC
@@ -75,7 +75,7 @@ public extension HM {
             s.append("\(item ?? "nil")\n")
         }
 
-        let logStr = "Logger: [\(Date().hm.toString())] [\(file.hm.nsString.lastPathComponent)] [\(function)] [\(line)]\n\(title): \(s)"
+        let logStr = "Logger: [\(Date().hm_toString())] [\(file.hm_nsString.lastPathComponent)] [\(function)] [\(line)]\n\(title): \(s)"
         if HM.isAlwaysLogger || HMApp.isDebug {
             print(logStr)
         }
@@ -85,11 +85,10 @@ public extension HM {
     // MARK: - 主线程异步延迟操作
 
     /// 主线程异步延迟操作
-    /// - Parameter second: 延迟时间(秒)
+    /// - Parameter second: 延迟时间(秒)，负数会立刻执行
     /// - Parameter closure: 回调闭包
     static func dispatchDelay(_ second: Double, closure: @escaping () -> Void) {
-        DispatchQueue.main.asyncAfter(
-            deadline: DispatchTime.now() + Double(Int64(second * Double(NSEC_PER_SEC))) / Double(NSEC_PER_SEC), execute: closure)
+        DispatchQueue.main.asyncAfter(deadline: .now() + second, execute: closure)
     }
 
     // MARK: - 地址打印
@@ -141,39 +140,31 @@ public extension HM {
         return HMApp.screenOrientation
     }
 
-    // MARK: - 是否是刘海屏
-
-    /// 是否是刘海屏
-    static var isIphoneX: Bool {
-        return UIScreen.main.bounds.size == CGSize(width: 375, height: 812) ||
-            UIScreen.main.bounds.size == CGSize(width: 414, height: 896)
-    }
-
     // MARK: - 导航栏高度
 
     /// 导航栏高度
     static var navBarH: CGFloat {
-        return isIphoneX ? 88 : 64
+        return HMApp.screenStatusBarHeight + 44
     }
 
     // MARK: - 状态栏高度
 
     /// 状态栏高度
     static var statusBarH: CGFloat {
-        return isIphoneX ? 44 : 20
+        return HMApp.screenStatusBarHeight
     }
 
     // MARK: - tabbar高度
 
-    /// tabbar高度
+    /// TabBar总高度（标准49 + 底部安全区）
     static var tabBarH: CGFloat {
-        return isIphoneX ? 83 : 49
+        49 + HMApp.safeAreaBottom
     }
 
     // MARK: - 屏幕底部安全高度
 
     /// 屏幕底部安全高度
     static var bottomH: CGFloat {
-        return isIphoneX ? 34 : 0
+        return HMApp.safeAreaBottom
     }
 }

@@ -110,7 +110,7 @@ public extension UIButton {
 
     /// 按钮点击事件
     /// - Parameter action: 点击事件回调闭包
-    func target(_ action: @escaping UIButtonTargetClosure) {
+    func hm_target(_ action: @escaping UIButtonTargetClosure) {
         targetClosure = action
         addTarget(self, action: #selector(UIButton.targetAction), for: .touchUpInside)
     }

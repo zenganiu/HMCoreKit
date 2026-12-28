@@ -60,11 +60,22 @@ public extension NSAttributedString {
 
     // MARK: - 字体为斜体
 
-    /// 将文本字体设置为斜体
+    /// 将文本字体设置为斜体（保留原有字体族与字号）
     func hm_italic() -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
-        let range = (string as NSString).range(of: string)
-        copy.addAttributes([NSAttributedString.Key.font: UIFont.italicSystemFont(ofSize: UIFont.systemFontSize)], range: range)
+        let fullRange = NSRange(location: 0, length: copy.length)
+        copy.enumerateAttribute(.font, in: fullRange, options: []) { value, range, _ in
+            let baseFont = (value as? UIFont) ?? UIFont.systemFont(ofSize: UIFont.systemFontSize)
+            let traits = baseFont.fontDescriptor.symbolicTraits.union(.traitItalic)
+            let newFont: UIFont
+            if let descriptor = baseFont.fontDescriptor.withSymbolicTraits(traits) {
+                newFont = UIFont(descriptor: descriptor, size: baseFont.pointSize)
+            } else {
+                // 该字体不支持斜体trait时，退回系统斜体但保留字号
+                newFont = UIFont.italicSystemFont(ofSize: baseFont.pointSize)
+            }
+            copy.addAttribute(.font, value: newFont, range: range)
+        }
         return copy
     }
 
@@ -132,7 +143,7 @@ public extension NSAttributedString {
     func hm_addAttribute(regex: String,
                          attributes: [NSAttributedString.Key: Any]) -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
-        let ranges = copy.string.hm.findForRegexInRange(regex)
+        let ranges = copy.string.hm_findForRegexInRange(regex)
         for range in ranges {
             copy.addAttributes(attributes, range: range)
         }

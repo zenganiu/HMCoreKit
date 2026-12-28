@@ -137,7 +137,9 @@ public extension HMApp {
     /// 屏幕方向
     static var screenOrientation: UIInterfaceOrientation {
         let scene = UIApplication.shared.connectedScenes
-            .first { $0.activationState == .foregroundActive } as? UIWindowScene
+            .first { scene in
+                scene.activationState == .foregroundActive || scene.activationState == .foregroundInactive
+            } as? UIWindowScene
         return scene?.interfaceOrientation ?? .portrait
     }
 
@@ -171,12 +173,26 @@ public extension HMApp {
         #endif
     }
 
+    /// 底部安全区高度（Home Indicator）
+    static var safeAreaBottom: CGFloat {
+        guard let windowScene = UIApplication.shared.connectedScenes
+            .first(where: { scene in
+                scene.activationState == .foregroundActive || scene.activationState == .foregroundInactive
+            }) as? UIWindowScene,
+            let window = windowScene.windows.first else {
+            return 0
+        }
+        return window.safeAreaInsets.bottom
+    }
+
     // MARK: - 顶部状态栏高度
 
     /// 顶部状态栏高度
     static var screenStatusBarHeight: CGFloat {
         guard let windowScene = UIApplication.shared.connectedScenes
-            .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene,
+            .first(where: { scene in
+                scene.activationState == .foregroundActive || scene.activationState == .foregroundInactive
+            }) as? UIWindowScene,
             let manager = windowScene.statusBarManager else {
             return 0
         }
@@ -198,7 +214,8 @@ public extension HMApp {
 
     /// 当前地区
     static var currentRegion: String? {
-        return (Locale.current as NSLocale).object(forKey: NSLocale.Key.countryCode) as? String
+        guard let code = Locale.current.regionCode else { return nil }
+        return Locale.current.localizedString(forRegionCode: code)
     }
 
     // MARK: - 系统截屏事件
@@ -217,10 +234,12 @@ public extension HMApp {
 
     /// 拨打电话
     /// - Parameter phoneNum: 电话
-    /// - Parameter completionHandle: 完成回调
-    @available(iOS 10.0,*)
+    /// - Parameter completionHandle: 唤起结果回调：true=成功弹出拨号确认框，false=失败
     static func call(phoneNum: String, completionHandle: ((Bool) -> Void)?) {
-        guard let url = URL(string: "telprompt://\(phoneNum)") else {
+        // 清理号码：只保留数字
+        let cleanPhone = phoneNum.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+        guard let url = URL(string: "telprompt://\(cleanPhone)") else {
+            completionHandle?(false)
             return
         }
         UIApplication.shared.open(url, options: [:], completionHandler: completionHandle)
@@ -239,22 +258,20 @@ public extension HMApp {
 
     /// 获取当前连接SSID
     ///
+    /// 注意：iOS 13+ 需要定位权限及Access WiFi Information能力，
+    /// iOS 14起CNCopyCurrentNetworkInfo已废弃，拿不到时返回空字符串
     /// - Returns: SSID
     static func getUsedSSID() -> String {
-        let interfaces = CNCopySupportedInterfaces()
-        var ssid = ""
-        if interfaces != nil {
-            let interfacesArray = CFBridgingRetain(interfaces) as! Array<AnyObject>
-            if interfacesArray.count > 0 {
-                let interfaceName = interfacesArray[0] as! CFString
-                let ussafeInterfaceData = CNCopyCurrentNetworkInfo(interfaceName)
-                if ussafeInterfaceData != nil {
-                    let interfaceData = ussafeInterfaceData as! Dictionary<String, Any>
-                    ssid = interfaceData["SSID"]! as! String
-                }
+        guard let interfaces = CNCopySupportedInterfaces() as? [String] else {
+            return ""
+        }
+        for interface in interfaces {
+            if let info = CNCopyCurrentNetworkInfo(interface as CFString) as? [String: Any],
+               let ssid = info["SSID"] as? String {
+                return ssid
             }
         }
-        return ssid
+        return ""
     }
 
     // MARK: - keywindow
@@ -262,9 +279,12 @@ public extension HMApp {
     /// 获取应用keywindow
     static func keywindow() -> UIWindow? {
         guard let scene = UIApplication.shared.connectedScenes
-            .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else {
+            .first(where: { scene in
+                scene.activationState == .foregroundActive || scene.activationState == .foregroundInactive
+            }) as? UIWindowScene else {
             return nil
         }
-        return scene.keyWindow
+        // iOS15+推荐：遍历windows找isKeyWindow，兼容新旧系统
+        return scene.windows.first { $0.isKeyWindow }
     }
 }

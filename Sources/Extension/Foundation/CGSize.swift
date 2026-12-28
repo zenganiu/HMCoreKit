@@ -9,58 +9,55 @@
 import Foundation
 import UIKit
 
-extension CGSize: HMNameSpaceCompatible{}
-public extension HMNameSpace where Base == CGSize {
+public extension CGSize {
     //MARK:- 宽高比
     /// 宽高比 w/h
-    var aspectRatio: CGFloat {
-        return base.height == 0 ? 0 : base.width / base.height
+    var hm_aspectRatio: CGFloat {
+        return self.height == 0 ? 0 : self.width / self.height
     }
     //MARK:- 最大尺寸
     /// 最大尺寸； 宽度或高度的较大值
-    var maxDimension: CGFloat {
-        return max(base.width, base.height)
+    var hm_maxDimension: CGFloat {
+        return max(self.width, self.height)
     }
     //MARK:- 最小尺寸
     /// 最小尺寸；宽度或高度的较小子
-    var minDimension: CGFloat {
-        return min(base.width, base.height)
+    var hm_minDimension: CGFloat {
+        return min(self.width, self.height)
     }
 }
 
 
 // MARK: - 方法
-public extension HMNameSpace where Base == CGSize {
+public extension CGSize {
     /// SwifterSwift: Aspect fit CGSize.
     ///     let rect = CGSize(width: 120, height: 80)
     ///     let parentRect  = CGSize(width: 100, height: 50)
-    ///     let newRect = rect.aspectFit(to: parentRect)
+    ///     let newRect = rect.hm_aspectFit(to: parentRect)
     ///     //newRect.width = 75 , newRect = 50
     /// - Parameter boundingSize: bounding size to fit self to.
     /// - Returns: self fitted into given bounding size
-    func aspectFit(to boundingSize: CGSize) -> CGSize {
-        let minRatio = min(boundingSize.width / base.width, boundingSize.height / base.height)
-        return CGSize(width: base.width * minRatio, height: base.height * minRatio)
+    func hm_aspectFit(to boundingSize: CGSize) -> CGSize {
+        let minRatio = min(boundingSize.width / self.width, boundingSize.height / self.height)
+        return CGSize(width: self.width * minRatio, height: self.height * minRatio)
     }
     /// SwifterSwift: Aspect fill CGSize.
     ///     let rect = CGSize(width: 20, height: 120)
     ///     let parentRect  = CGSize(width: 100, height: 60)
-    ///     let newRect = rect.aspectFit(to: parentRect)
-    ///     //newRect.width = 100 , newRect = 60
+    ///     let newRect = rect.hm_aspectFill(to: parentRect)
+    ///     //newRect.width = 100 , newRect.height = 600
     ///
     /// - Parameter boundingSize: bounding size to fill self to.
-    /// - Returns: self filled into given bounding size
-    func aspectFill(to boundingSize: CGSize) -> CGSize {
-        let minRatio = max(boundingSize.width / base.width, boundingSize.height / base.height)
-        let aWidth = min(base.width * minRatio, boundingSize.width)
-        let aHeight = min(base.height * minRatio, boundingSize.height)
-        return CGSize(width: aWidth, height: aHeight)
+    /// - Returns: self filled into given bounding size (保持宽高比，至少覆盖 boundingSize)
+    func hm_aspectFill(to boundingSize: CGSize) -> CGSize {
+        let maxRatio = max(boundingSize.width / self.width, boundingSize.height / self.height)
+        return CGSize(width: self.width * maxRatio, height: self.height * maxRatio)
     }
     //MARK:-缩放
     /// 缩放
     /// - Parameter scale: 缩放比例
-    func scale(scale: CGFloat)->CGSize{
-        return CGSize(width: self.base.width*scale, height: self.base.height*scale)
+    func hm_scale(scale: CGFloat)->CGSize{
+        return CGSize(width: self.width*scale, height: self.height*scale)
     }
 }
 // MARK: - 操作符

@@ -9,14 +9,14 @@
 import Foundation
 
 public struct HMAppEnvironment {
-    enum Environment {
+    public enum Environment {
         case debug // Xcode 直连调试、模拟器或企业证书、AdHoc 打包
         case testFlight // TestFlight 外部测试版
         case appStore // App Store 官方正式版
     }
 
     /// 获取当前 App 的运行渠道/环境
-    static var current: Environment {
+    public static var current: Environment {
         // 1. 优先排除模拟器（模拟器直接判定为开发环境）
         #if targetEnvironment(simulator)
             return .debug
@@ -42,7 +42,7 @@ public struct HMAppEnvironment {
     }
 
     /// 便捷判断：是否是纯正的 App Store 正式包
-    static var isAppStore: Bool {
+    public static var isAppStore: Bool {
         return current == .appStore
     }
 }

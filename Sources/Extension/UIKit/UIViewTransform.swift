@@ -17,7 +17,7 @@ public extension UIView {
     func hm_rotationX(_ x: CGFloat) {
         var transform = CATransform3DIdentity
         transform.m34 = 1.0 / -1000.0
-        transform = CATransform3DRotate(transform, x.hm.degreesToRadians, 1.0, 0.0, 0.0)
+        transform = CATransform3DRotate(transform, x.hm_degreesToRadians, 1.0, 0.0, 0.0)
         layer.transform = transform
     }
 
@@ -28,7 +28,7 @@ public extension UIView {
     func hm_rotationY(_ y: CGFloat) {
         var transform = CATransform3DIdentity
         transform.m34 = 1.0 / -1000.0
-        transform = CATransform3DRotate(transform, y.hm.degreesToRadians, 0.0, 1.0, 0.0)
+        transform = CATransform3DRotate(transform, y.hm_degreesToRadians, 0.0, 1.0, 0.0)
         layer.transform = transform
     }
 
@@ -39,7 +39,7 @@ public extension UIView {
     func hm_rotationZ(_ z: CGFloat) {
         var transform = CATransform3DIdentity
         transform.m34 = 1.0 / -1000.0
-        transform = CATransform3DRotate(transform, z.hm.degreesToRadians, 0.0, 0.0, 1.0)
+        transform = CATransform3DRotate(transform, z.hm_degreesToRadians, 0.0, 0.0, 1.0)
         layer.transform = transform
     }
 
@@ -52,9 +52,9 @@ public extension UIView {
     func hm_rotation(x: CGFloat, y: CGFloat, z: CGFloat) {
         var transform = CATransform3DIdentity
         transform.m34 = 1.0 / -1000.0
-        transform = CATransform3DRotate(transform, x.hm.degreesToRadians, 1.0, 0.0, 0.0)
-        transform = CATransform3DRotate(transform, y.hm.degreesToRadians, 0.0, 1.0, 0.0)
-        transform = CATransform3DRotate(transform, z.hm.degreesToRadians, 0.0, 0.0, 1.0)
+        transform = CATransform3DRotate(transform, x.hm_degreesToRadians, 1.0, 0.0, 0.0)
+        transform = CATransform3DRotate(transform, y.hm_degreesToRadians, 0.0, 1.0, 0.0)
+        transform = CATransform3DRotate(transform, z.hm_degreesToRadians, 0.0, 0.0, 1.0)
         layer.transform = transform
     }
 
