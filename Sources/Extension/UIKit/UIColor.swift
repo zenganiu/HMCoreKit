@@ -35,29 +35,40 @@ public extension UIColor {
 
     // MARK: - 获取颜色的hex
 
-    /// 获取颜色的hex
+    /// 获取颜色的hex（不含 alpha）
     func hm_toHexStr() -> String {
-        guard let rgbComps = self.cgColor.components else {
+        guard let components = self.cgColor.components, !components.isEmpty else {
             return "#ffffff"
         }
-        var rHex = "00"
-        var gHex = "00"
-        var bHex = "00"
-        let rgbHex = rgbComps.compactMap { Int($0 * 255) }
-        if rgbComps.count > 0 {
-            rHex = String(format: "%02x", rgbHex[0])
+        let r: CGFloat
+        let g: CGFloat
+        let b: CGFloat
+        switch components.count {
+        case 1:
+            // 灰度色（只有白度）
+            r = components[0]; g = components[0]; b = components[0]
+        case 2:
+            // 灰度色（白度 + 透明度）
+            r = components[0]; g = components[0]; b = components[0]
+        case 3:
+            r = components[0]; g = components[1]; b = components[2]
+        case 4:
+            // RGB + 透明度
+            r = components[0]; g = components[1]; b = components[2]
+        default:
+            // 其它色彩空间（如 CMYK、图案色）尝试转到 RGB，转不了回退白色
+            var rr: CGFloat = 1, gg: CGFloat = 1, bb: CGFloat = 1, aa: CGFloat = 1
+            guard self.getRed(&rr, green: &gg, blue: &bb, alpha: &aa) else {
+                return "#ffffff"
+            }
+            r = rr; g = gg; b = bb
         }
-        if rgbComps.count == 2 {
-            gHex = String(format: "%02x", rgbHex[0])
-        } else {
-            gHex = String(format: "%02x", rgbHex[1])
+        func hex(_ value: CGFloat) -> String {
+            let clamped = min(max(value, 0), 1)
+            // 四舍五入而不是截断，避免 0.5 变成 7f
+            return String(format: "%02x", Int((clamped * 255).rounded()))
         }
-        if rgbComps.count == 2 {
-            bHex = String(format: "%02x", rgbHex[0])
-        } else {
-            bHex = String(format: "%02x", rgbHex[2])
-        }
-        return "#\(rHex)\(gHex)\(bHex)"
+        return "#\(hex(r))\(hex(g))\(hex(b))"
     }
 }
 

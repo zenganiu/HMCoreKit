@@ -383,7 +383,8 @@ public extension String {
             let regular = try NSRegularExpression(pattern: pattern, options: options)
             return regular.stringByReplacingMatches(in: self, options: [], range: NSRange(location: 0, length: hm_length), withTemplate: with)
         } catch {
-            return with
+            // 正则表达式非法时保持原字符串不变
+            return self
         }
     }
 

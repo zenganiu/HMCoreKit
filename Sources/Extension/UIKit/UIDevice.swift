@@ -11,11 +11,40 @@ import UIKit
 public extension UIDevice {
     // MARK: - 强制屏幕旋转
 
-    /// 强制屏幕旋转
+    /// 强制屏幕旋转（iOS 16+ 使用公开 API requestGeometryUpdate；iOS 15 仅触发系统重新计算支持方向）
     /// - Parameter orientation: 旋转方向
     func hm_forceRotateOrientation(orientation: UIInterfaceOrientation) {
-        let value = NSNumber(value: orientation.rawValue)
-        UIDevice.current.setValue(value, forKey: "orientation")
+        guard orientation != .unknown else { return }
+        // 优先取当前活跃的窗口场景，其次取非活跃的前台场景
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive })
+            ?? scenes.first(where: { $0.activationState == .foregroundInactive }) else {
+            return
+        }
+        if #available(iOS 16.0, *) {
+            let mask: UIInterfaceOrientationMask
+            switch orientation {
+            case .portrait:
+                mask = .portrait
+            case .portraitUpsideDown:
+                mask = .portraitUpsideDown
+            case .landscapeLeft:
+                mask = .landscapeLeft
+            case .landscapeRight:
+                mask = .landscapeRight
+            case .unknown:
+                return
+            @unknown default:
+                return
+            }
+            scene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { error in
+                HM.logger(title: "屏幕旋转失败", content: error.localizedDescription)
+            }
+        } else {
+            // iOS 15 没有公开的强制旋转 API，只能让系统按当前支持方向重新旋转
+            UIViewController.attemptRotationToDeviceOrientation()
+        }
     }
 
     // MARK: - 是否是iPad

@@ -8,6 +8,12 @@
 
 import UIKit
 
+/// 关联对象 key：使用 UInt8 地址，避免用 String 静态变量取地址产生的编译告警
+private enum HMButtonAssociatedKeys {
+    static var timerKey: UInt8 = 0
+    static var targetClosureKey: UInt8 = 0
+}
+
 // MARK: - 倒计时器
 
 public extension UIButton {
@@ -16,68 +22,88 @@ public extension UIButton {
     /// 取消按钮倒计时
     /// - Parameter backgroundColor: 按钮背景颜色
     func hm_cancelTimer(backgroundColor: UIColor) {
-        DispatchQueue.main.async(execute: {
+        let cancel = { [weak self] in
+            guard let self = self else { return }
             self.isEnabled = true
             self.backgroundColor = backgroundColor
-            self.timer?.cancel()
+            self.timer?.invalidate()
             self.timer = nil
-        })
+        }
+        if Thread.isMainThread {
+            cancel()
+        } else {
+            DispatchQueue.main.async(execute: cancel)
+        }
     }
 
-    private struct Key {
-        static var timerKey = "hm_timerKey"
-    }
-
-    // MARK: - 通过关联属性给UIButton添加一个timer属性，主要用来取消定时
-
-    // 通过关联属性给UIButton添加一个timer属性，主要用来取消定时
-    private var timer: DispatchSourceTimer? {
-        // 在调用DispatchSourceTimer时, 无论设置timer.scheduleOneshot, 还是timer.scheduleRepeating代码 不调用cancel(), 系统会自动调用
-        // 另外需要设置全局变量引用, 否则不会调用事件
+    /// 通过关联属性给 UIButton 添加一个 timer 属性，主要用来取消定时
+    private var timer: Timer? {
         get {
-            return objc_getAssociatedObject(self, &Key.timerKey) as? DispatchSourceTimer
+            return objc_getAssociatedObject(self, &HMButtonAssociatedKeys.timerKey) as? Timer
         }
         set {
-            objc_setAssociatedObject(self, &Key.timerKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            objc_setAssociatedObject(self, &HMButtonAssociatedKeys.timerKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
     }
 
     // MARK: - 开启倒计时
 
-    /// 开启倒计时
+    /// 开启倒计时（重复调用会先取消上一次倒计时）
     /// - Parameters:
     ///   - duration: 时间(秒)
-    ///   - disableBackGroudColor: 按钮不可点击是背景颜色
+    ///   - disableBackGroudColor: 按钮不可点击时背景颜色
     ///   - disableTitleColor: 按钮不可点击时文本颜色
     func hm_startSMSWithDuration(duration: Int,
                                  disableBackGroudColor: UIColor = .gray,
                                  disableTitleColor: UIColor = .white) {
-        var times = duration
-        let normalBGColor = backgroundColor
-        timer = DispatchSource.makeTimerSource(flags: [], queue: DispatchQueue.global())
-        timer?.setEventHandler {
-            if times > 0 {
-                DispatchQueue.main.async(execute: {
+        let start = { [weak self] in
+            guard let self = self else { return }
+            // 取消上一次可能仍在运行的倒计时，避免多个定时器并发
+            self.timer?.invalidate()
+            self.timer = nil
+
+            guard duration > 0 else {
+                self.isEnabled = true
+                return
+            }
+
+            let normalBGColor = self.backgroundColor
+            var remaining = duration - 1
+            // 立即进入禁用态，显示第一秒的文案
+            self.isEnabled = false
+            self.setTitle("重新获取\(duration)", for: .disabled)
+            self.setTitleColor(disableTitleColor, for: .disabled)
+            self.backgroundColor = disableBackGroudColor
+
+            // Timer 固定在主 RunLoop 上执行，状态读写都在主线程，不存在并发问题
+            let t = Timer(timeInterval: 1, repeats: true) { [weak self] timer in
+                guard let self = self else {
+                    timer.invalidate()
+                    return
+                }
+                if remaining > 0 {
                     self.isEnabled = false
-                    self.setTitle("重新获取\(times)", for: .disabled)
+                    self.setTitle("重新获取\(remaining)", for: .disabled)
                     self.setTitleColor(disableTitleColor, for: .disabled)
                     self.backgroundColor = disableBackGroudColor
-                    times -= 1
-                })
-            } else {
-                DispatchQueue.main.async(execute: {
+                    remaining -= 1
+                } else {
+                    timer.invalidate()
                     self.isEnabled = true
                     self.backgroundColor = normalBGColor
-                    self.timer?.cancel()
-                    self.timer = nil
-                })
+                    if self.timer === timer {
+                        self.timer = nil
+                    }
+                }
             }
+            self.timer = t
+            RunLoop.main.add(t, forMode: .common)
         }
-        // timer.scheduleOneshot(deadline: .now())
-        timer?.schedule(deadline: .now(), repeating: .seconds(1), leeway: .milliseconds(100))
-        timer?.resume()
-        // 在调用DispatchSourceTimer时, 无论设置timer.scheduleOneshot, 还是timer.scheduleRepeating代码 不调用cancel(), 系统会自动调用
-        // 另外需要设置全局变量引用, 否则不会调用事件
+        if Thread.isMainThread {
+            start()
+        } else {
+            DispatchQueue.main.async(execute: start)
+        }
     }
 }
 
@@ -93,25 +119,26 @@ public extension UIButton {
         }
     }
 
-    private struct AssociatedKeys {
-        static var targetClosure = "targetClosure"
-    }
-
     private var targetClosure: UIButtonTargetClosure? {
         get {
-            guard let closureWrapper = objc_getAssociatedObject(self, &AssociatedKeys.targetClosure) as? ClosureWrapper else { return nil }
+            guard let closureWrapper = objc_getAssociatedObject(self, &HMButtonAssociatedKeys.targetClosureKey) as? ClosureWrapper else { return nil }
             return closureWrapper.closure
         }
         set(newValue) {
-            guard let newValue = newValue else { return }
-            objc_setAssociatedObject(self, &AssociatedKeys.targetClosure, ClosureWrapper(newValue), objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            if let newValue = newValue {
+                objc_setAssociatedObject(self, &HMButtonAssociatedKeys.targetClosureKey, ClosureWrapper(newValue), objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            } else {
+                objc_setAssociatedObject(self, &HMButtonAssociatedKeys.targetClosureKey, nil, objc_AssociationPolicy.OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
         }
     }
 
-    /// 按钮点击事件
+    /// 按钮点击事件（多次调用只保留最后一次回调，不会重复触发）
     /// - Parameter action: 点击事件回调闭包
     func hm_target(_ action: @escaping UIButtonTargetClosure) {
         targetClosure = action
+        // UIControl 不会对相同的 target/action 去重，重复调用会触发多次，先移除旧的
+        removeTarget(self, action: #selector(UIButton.targetAction), for: .touchUpInside)
         addTarget(self, action: #selector(UIButton.targetAction), for: .touchUpInside)
     }
 

@@ -232,13 +232,13 @@ public extension HMApp {
 
     // MARK: - 拨打电话
 
-    /// 拨打电话
+    /// 拨打电话（使用系统公开的 tel:// scheme，避免私有 telprompt:// 的审核风险）
     /// - Parameter phoneNum: 电话
-    /// - Parameter completionHandle: 唤起结果回调：true=成功弹出拨号确认框，false=失败
+    /// - Parameter completionHandle: 唤起结果回调：true=系统已受理拨号请求，false=号码为空或无法打开
     static func call(phoneNum: String, completionHandle: ((Bool) -> Void)?) {
         // 清理号码：只保留数字
         let cleanPhone = phoneNum.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-        guard let url = URL(string: "telprompt://\(cleanPhone)") else {
+        guard !cleanPhone.isEmpty, let url = URL(string: "tel://\(cleanPhone)") else {
             completionHandle?(false)
             return
         }

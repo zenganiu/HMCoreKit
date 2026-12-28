@@ -126,8 +126,14 @@ public extension NSAttributedString {
                          font: UIFont? = nil,
                          textColor: UIColor? = nil) -> NSAttributedString {
         var attributes: [NSAttributedString.Key: Any] = [:]
-        attributes[NSAttributedString.Key.font] = font
-        attributes[NSAttributedString.Key.foregroundColor] = textColor
+        // 必须判空后再写入：直接把可选值赋给 [Key: Any] 会把 Optional.none 当成属性值，渲染时可能崩溃
+        if let font = font {
+            attributes[NSAttributedString.Key.font] = font
+        }
+        if let textColor = textColor {
+            attributes[NSAttributedString.Key.foregroundColor] = textColor
+        }
+        guard !attributes.isEmpty else { return self }
         return hm_addAttribute(ranges: ranges, attributes: attributes)
     }
     
@@ -161,9 +167,14 @@ public extension NSAttributedString {
                          font: UIFont? = nil,
                          textColor: UIColor? = nil) -> NSAttributedString {
         var attributes: [NSAttributedString.Key: Any] = [:]
-        attributes[NSAttributedString.Key.font] = font
-        attributes[NSAttributedString.Key.foregroundColor] = textColor
+        // 同 hm_addAttribute(ranges:font:textColor:)：nil 不能写入属性字典
+        if let font = font {
+            attributes[NSAttributedString.Key.font] = font
+        }
+        if let textColor = textColor {
+            attributes[NSAttributedString.Key.foregroundColor] = textColor
+        }
+        guard !attributes.isEmpty else { return self }
         return hm_addAttribute(regex: regex, attributes: attributes)
-        
     }
 }
