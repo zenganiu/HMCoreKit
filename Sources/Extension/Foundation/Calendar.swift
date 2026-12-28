@@ -8,8 +8,7 @@
 
 import Foundation
 
-extension Calendar: HMNameSpaceCompatible{}
-public extension HMNameSpace where Base == Calendar {
+public extension Calendar {
     
     /// SwifterSwift: Return the number of days in the month for a specified 'Date'.
     ///
@@ -18,8 +17,8 @@ public extension HMNameSpace where Base == Calendar {
     ///
     /// - Parameter date: the date form which the number of days in month is calculated.
     /// - Returns: The number of days in the month of 'Date'.
-    func numberOfDaysInMonth(for date: Date) -> Int {
-        return base.range(of: .day, in: .month, for: date)!.count
+    func hm_numberOfDaysInMonth(for date: Date) -> Int {
+        return self.range(of: .day, in: .month, for: date)!.count
     }
 }
 

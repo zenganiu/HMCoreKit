@@ -44,13 +44,13 @@ public extension UIImage {
 
 // MARK: - 方法
 
-public extension HMNameSpace where Base: UIImage {
+public extension UIImage {
     /// SwifterSwift: Compressed UIImage from original UIImage.
     ///
     /// - Parameter quality: The quality of the resulting JPEG image, expressed as a value from 0.0 to 1.0. The value 0.0 represents the maximum compression (or lowest quality) while the value 1.0 represents the least compression (or best quality), (default is 0.5).
     /// - Returns: optional UIImage (if applicable).
-    func compressed(quality: CGFloat = 0.5) -> UIImage? {
-        guard let data = compressedData(quality: quality) else { return nil }
+    func hm_compressed(quality: CGFloat = 0.5) -> UIImage? {
+        guard let data = hm_compressedData(quality: quality) else { return nil }
         return UIImage(data: data)
     }
 
@@ -58,23 +58,23 @@ public extension HMNameSpace where Base: UIImage {
     ///
     /// - Parameter quality: The quality of the resulting JPEG image, expressed as a value from 0.0 to 1.0. The value 0.0 represents the maximum compression (or lowest quality) while the value 1.0 represents the least compression (or best quality), (default is 0.5).
     /// - Returns: optional Data (if applicable).
-    func compressedData(quality: CGFloat = 0.5) -> Data? {
-        return base.jpegData(compressionQuality: quality)
+    func hm_compressedData(quality: CGFloat = 0.5) -> Data? {
+        return self.jpegData(compressionQuality: quality)
     }
 
     /// SwifterSwift: UIImage Cropped to CGRect.
     ///
     /// - Parameter rect: CGRect to crop UIImage to (点坐标，内部按scale换算为像素).
     /// - Returns: cropped UIImage
-    func cropped(to rect: CGRect) -> UIImage {
-        guard rect.size.width <= base.size.width && rect.size.height <= base.size.height else { return base }
+    func hm_cropped(to rect: CGRect) -> UIImage {
+        guard rect.size.width <= self.size.width && rect.size.height <= self.size.height else { return self }
         // cgImage是像素坐标，rect是点坐标，必须乘scale
-        let pixelRect = CGRect(x: rect.origin.x * base.scale,
-                               y: rect.origin.y * base.scale,
-                               width: rect.size.width * base.scale,
-                               height: rect.size.height * base.scale)
-        guard let image: CGImage = base.cgImage?.cropping(to: pixelRect) else { return base }
-        return UIImage(cgImage: image, scale: base.scale, orientation: base.imageOrientation)
+        let pixelRect = CGRect(x: rect.origin.x * self.scale,
+                               y: rect.origin.y * self.scale,
+                               width: rect.size.width * self.scale,
+                               height: rect.size.height * self.scale)
+        guard let image: CGImage = self.cgImage?.cropping(to: pixelRect) else { return self }
+        return UIImage(cgImage: image, scale: self.scale, orientation: self.imageOrientation)
     }
 
     /// SwifterSwift: UIImage scaled to height with respect to aspect ratio.
@@ -83,11 +83,11 @@ public extension HMNameSpace where Base: UIImage {
     ///   - toHeight: new height.
     ///   - opaque: flag indicating whether the bitmap is opaque.
     /// - Returns: optional scaled UIImage (if applicable).
-    func scaled(toHeight: CGFloat, opaque: Bool = false) -> UIImage? {
-        let scale = toHeight / base.size.height
-        let newWidth = base.size.width * scale
-        UIGraphicsBeginImageContextWithOptions(CGSize(width: newWidth, height: toHeight), opaque, base.scale)
-        base.draw(in: CGRect(x: 0, y: 0, width: newWidth, height: toHeight))
+    func hm_scaled(toHeight: CGFloat, opaque: Bool = false) -> UIImage? {
+        let scale = toHeight / self.size.height
+        let newWidth = self.size.width * scale
+        UIGraphicsBeginImageContextWithOptions(CGSize(width: newWidth, height: toHeight), opaque, self.scale)
+        self.draw(in: CGRect(x: 0, y: 0, width: newWidth, height: toHeight))
         let newImage = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return newImage
@@ -99,11 +99,11 @@ public extension HMNameSpace where Base: UIImage {
     ///   - toWidth: new width.
     ///   - opaque: flag indicating whether the bitmap is opaque.
     /// - Returns: optional scaled UIImage (if applicable).
-    func scaled(toWidth: CGFloat, opaque: Bool = false) -> UIImage? {
-        let scale = toWidth / base.size.width
-        let newHeight = base.size.height * scale
-        UIGraphicsBeginImageContextWithOptions(CGSize(width: toWidth, height: newHeight), opaque, base.scale)
-        base.draw(in: CGRect(x: 0, y: 0, width: toWidth, height: newHeight))
+    func hm_scaled(toWidth: CGFloat, opaque: Bool = false) -> UIImage? {
+        let scale = toWidth / self.size.width
+        let newHeight = self.size.height * scale
+        UIGraphicsBeginImageContextWithOptions(CGSize(width: toWidth, height: newHeight), opaque, self.scale)
+        self.draw(in: CGRect(x: 0, y: 0, width: toWidth, height: newHeight))
         let newImage = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return newImage
@@ -112,14 +112,14 @@ public extension HMNameSpace where Base: UIImage {
     /// SwifterSwift: Creates a copy of the receiver rotated by the given angle.
     ///
     ///     // Rotate the image by 180°
-    ///     image.rotated(by: Measurement(value: 180, unit: .degrees))
+    ///     image.hm_rotated(by: Measurement(value: 180, unit: .degrees))
     ///
     /// - Parameter angle: The angle measurement by which to rotate the image.
     /// - Returns: A new image rotated by the given angle.
     @available(iOS 10.0, tvOS 10.0, watchOS 3.0, *)
-    func rotated(by angle: Measurement<UnitAngle>) -> UIImage? {
+    func hm_rotated(by angle: Measurement<UnitAngle>) -> UIImage? {
         let radians = CGFloat(angle.converted(to: .radians).value)
-        let destRect = CGRect(origin: .zero, size: base.size)
+        let destRect = CGRect(origin: .zero, size: self.size)
             .applying(CGAffineTransform(rotationAngle: radians))
         let roundedDestRect = CGRect(x: destRect.origin.x.rounded(),
                                      y: destRect.origin.y.rounded(),
@@ -129,9 +129,9 @@ public extension HMNameSpace where Base: UIImage {
         guard let contextRef = UIGraphicsGetCurrentContext() else { return nil }
         contextRef.translateBy(x: roundedDestRect.width / 2, y: roundedDestRect.height / 2)
         contextRef.rotate(by: radians)
-        base.draw(in: CGRect(origin: CGPoint(x: -base.size.width / 2,
-                                             y: -base.size.height / 2),
-                             size: base.size))
+        self.draw(in: CGRect(origin: CGPoint(x: -self.size.width / 2,
+                                             y: -self.size.height / 2),
+                             size: self.size))
         let newImage = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return newImage
@@ -141,8 +141,8 @@ public extension HMNameSpace where Base: UIImage {
 
     /// 图片旋转
     /// - Parameter radians: 弧度
-    func rotated(by radians: CGFloat) -> UIImage? {
-        let destRect = CGRect(origin: .zero, size: base.size)
+    func hm_rotated(by radians: CGFloat) -> UIImage? {
+        let destRect = CGRect(origin: .zero, size: self.size)
             .applying(CGAffineTransform(rotationAngle: radians))
         let roundedDestRect = CGRect(x: destRect.origin.x.rounded(),
                                      y: destRect.origin.y.rounded(),
@@ -152,9 +152,9 @@ public extension HMNameSpace where Base: UIImage {
         guard let contextRef = UIGraphicsGetCurrentContext() else { return nil }
         contextRef.translateBy(x: roundedDestRect.width / 2, y: roundedDestRect.height / 2)
         contextRef.rotate(by: radians)
-        base.draw(in: CGRect(origin: CGPoint(x: -base.size.width / 2,
-                                             y: -base.size.height / 2),
-                             size: base.size))
+        self.draw(in: CGRect(origin: CGPoint(x: -self.size.width / 2,
+                                             y: -self.size.height / 2),
+                             size: self.size))
         let newImage = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return newImage
@@ -164,21 +164,21 @@ public extension HMNameSpace where Base: UIImage {
 
     /// 设置图片填充色
     /// - Parameter color: 颜色
-    func filled(withColor color: UIColor) -> UIImage {
-        UIGraphicsBeginImageContextWithOptions(base.size, false, base.scale)
+    func hm_filled(withColor color: UIColor) -> UIImage {
+        UIGraphicsBeginImageContextWithOptions(self.size, false, self.scale)
         defer {
             UIGraphicsEndImageContext()
         }
         color.setFill()
-        guard let context = UIGraphicsGetCurrentContext() else { return base }
-        context.translateBy(x: 0, y: base.size.height)
+        guard let context = UIGraphicsGetCurrentContext() else { return self }
+        context.translateBy(x: 0, y: self.size.height)
         context.scaleBy(x: 1.0, y: -1.0)
         context.setBlendMode(CGBlendMode.normal)
-        let rect = CGRect(x: 0, y: 0, width: base.size.width, height: base.size.height)
-        guard let mask = base.cgImage else { return base }
+        let rect = CGRect(x: 0, y: 0, width: self.size.width, height: self.size.height)
+        guard let mask = self.cgImage else { return self }
         context.clip(to: rect, mask: mask)
         context.fill(rect)
-        return UIGraphicsGetImageFromCurrentImageContext() ?? base
+        return UIGraphicsGetImageFromCurrentImageContext() ?? self
     }
 
     // MARK: -设置图片前景色
@@ -186,17 +186,17 @@ public extension HMNameSpace where Base: UIImage {
     /// 设置图片前景色
     /// - Parameter color: 颜色
     /// - Parameter blendMode: 混合模式
-    func tint(_ color: UIColor, blendMode: CGBlendMode = .destinationIn) -> UIImage {
-        let drawRect = CGRect(x: 0.0, y: 0.0, width: base.size.width, height: base.size.height)
-        UIGraphicsBeginImageContextWithOptions(base.size, false, base.scale)
+    func hm_tint(_ color: UIColor, blendMode: CGBlendMode = .destinationIn) -> UIImage {
+        let drawRect = CGRect(x: 0.0, y: 0.0, width: self.size.width, height: self.size.height)
+        UIGraphicsBeginImageContextWithOptions(self.size, false, self.scale)
         defer {
             UIGraphicsEndImageContext()
         }
         let context = UIGraphicsGetCurrentContext()
         color.setFill()
         context?.fill(drawRect)
-        base.draw(in: drawRect, blendMode: blendMode, alpha: 1.0)
-        return UIGraphicsGetImageFromCurrentImageContext() ?? base
+        self.draw(in: drawRect, blendMode: blendMode, alpha: 1.0)
+        return UIGraphicsGetImageFromCurrentImageContext() ?? self
     }
 
     // MARK: -添加圆角
@@ -205,18 +205,18 @@ public extension HMNameSpace where Base: UIImage {
     /// - Parameters:
     ///   - radius: 圆角半径；nil为圆形
     /// - Returns: 圆角的UIImage
-    func withRoundedCorners(radius: CGFloat? = nil) -> UIImage? {
-        let maxRadius = min(base.size.width, base.size.height) / 2
+    func hm_withRoundedCorners(radius: CGFloat? = nil) -> UIImage? {
+        let maxRadius = min(self.size.width, self.size.height) / 2
         let cornerRadius: CGFloat
         if let radius = radius, radius > 0 && radius <= maxRadius {
             cornerRadius = radius
         } else {
             cornerRadius = maxRadius
         }
-        UIGraphicsBeginImageContextWithOptions(base.size, false, base.scale)
-        let rect = CGRect(origin: .zero, size: base.size)
+        UIGraphicsBeginImageContextWithOptions(self.size, false, self.scale)
+        let rect = CGRect(origin: .zero, size: self.size)
         UIBezierPath(roundedRect: rect, cornerRadius: cornerRadius).addClip()
-        base.draw(in: rect)
+        self.draw(in: rect)
         let image = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return image
@@ -247,9 +247,9 @@ public extension UIImage {
     }
 }
 
-public extension HMNameSpace where Base == String {
+public extension String {
     /// 从资源文件获取图片
-    func toImage() -> UIImage? {
-        return UIImage(named: base)
+    func hm_toImage() -> UIImage? {
+        return UIImage(named: self)
     }
 }

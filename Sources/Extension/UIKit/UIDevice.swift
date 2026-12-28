@@ -8,12 +8,12 @@
 
 import UIKit
 
-public extension HMNameSpace where Base: UIDevice {
+public extension UIDevice {
     // MARK: - 强制屏幕旋转
 
     /// 强制屏幕旋转
     /// - Parameter orientation: 旋转方向
-    func forceRotateOrientation(orientation: UIInterfaceOrientation) {
+    func hm_forceRotateOrientation(orientation: UIInterfaceOrientation) {
         let value = NSNumber(value: orientation.rawValue)
         UIDevice.current.setValue(value, forKey: "orientation")
     }
@@ -21,14 +21,14 @@ public extension HMNameSpace where Base: UIDevice {
     // MARK: - 是否是iPad
 
     /// 设备是否是iPad
-    static func isPad() -> Bool {
+    static func hm_isPad() -> Bool {
         return UIDevice.current.userInterfaceIdiom == UIUserInterfaceIdiom.pad
     }
 
     // MARK: - 是否是iPhone
 
     /// 设备是否是iPhone
-    static func isPhone() -> Bool {
+    static func hm_isPhone() -> Bool {
         return UIDevice.current.userInterfaceIdiom == UIUserInterfaceIdiom.phone
     }
 
@@ -36,28 +36,28 @@ public extension HMNameSpace where Base: UIDevice {
 
     /// 设备系统语言,默认为en
     /// - Returns: 系统语言
-    static func deviceLanguage() -> String {
+    static func hm_deviceLanguage() -> String {
         return Bundle.main.preferredLocalizations[0]
     }
 
     // MARK: - 设备名称
 
     /// 设备名称
-    static func deviceName() -> String {
+    static func hm_deviceName() -> String {
         return UIDevice.current.name
     }
 
     // MARK: - 设备版本(Float)
 
     /// 设备版本(Float)
-    static func systemFloatVersion() -> Float {
-        return (systemVersion() as NSString).floatValue
+    static func hm_systemFloatVersion() -> Float {
+        return (hm_systemVersion() as NSString).floatValue
     }
 
     // MARK: - 设备版本(String)
 
     /// 设备版本(String)
-    static func systemVersion() -> String {
+    static func hm_systemVersion() -> String {
         return UIDevice.current.systemVersion
     }
 
@@ -65,21 +65,21 @@ public extension HMNameSpace where Base: UIDevice {
 
     /// 设备系统名称 (iOS)
     /// - Returns: 名称
-    static func systemName() -> String {
+    static func hm_systemName() -> String {
         return UIDevice.current.systemName
     }
 
     // MARK: - UUID
 
     /// UUID
-    static func uuid() -> String? {
+    static func hm_uuid() -> String? {
         return UIDevice.current.identifierForVendor?.uuidString
     }
 
     // MARK: - 获取iOS设备型号
 
     /// 获取iOS设备型号
-    static var modelName: String {
+    static var hm_modelName: String {
         var systemInfo = utsname()
         uname(&systemInfo)
         let machineMirror = Mirror(reflecting: systemInfo.machine)

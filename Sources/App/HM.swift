@@ -75,7 +75,7 @@ public extension HM {
             s.append("\(item ?? "nil")\n")
         }
 
-        let logStr = "Logger: [\(Date().hm.toString())] [\(file.hm.nsString.lastPathComponent)] [\(function)] [\(line)]\n\(title): \(s)"
+        let logStr = "Logger: [\(Date().hm_toString())] [\(file.hm_nsString.lastPathComponent)] [\(function)] [\(line)]\n\(title): \(s)"
         if HM.isAlwaysLogger || HMApp.isDebug {
             print(logStr)
         }

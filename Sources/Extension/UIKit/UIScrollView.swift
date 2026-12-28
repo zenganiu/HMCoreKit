@@ -8,20 +8,20 @@
 
 import UIKit
 
-public extension HMNameSpace where Base: UIScrollView {
+public extension UIScrollView {
     
     /// 截图
-    var snapshot: UIImage? {
+    var hm_snapshot: UIImage? {
         // Original Source: https://gist.github.com/thestoics/1204051
-        UIGraphicsBeginImageContextWithOptions(base.contentSize, false, 0)
+        UIGraphicsBeginImageContextWithOptions(self.contentSize, false, 0)
         defer {
             UIGraphicsEndImageContext()
         }
         guard let context = UIGraphicsGetCurrentContext() else { return nil }
-        let previousFrame = base.frame
-        base.frame = CGRect(origin: base.frame.origin, size: base.contentSize)
-        base.layer.render(in: context)
-        base.frame = previousFrame
+        let previousFrame = self.frame
+        self.frame = CGRect(origin: self.frame.origin, size: self.contentSize)
+        self.layer.render(in: context)
+        self.frame = previousFrame
         return UIGraphicsGetImageFromCurrentImageContext()
     }
 

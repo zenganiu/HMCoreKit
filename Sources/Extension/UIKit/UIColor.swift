@@ -8,11 +8,11 @@
 
 import UIKit
 
-public extension HMNameSpace where Base: UIColor {
+public extension UIColor {
     // MARK: - 随机生成一种颜色
 
     /// 随机生成一种颜色
-    static func random() -> UIColor {
+    static func hm_random() -> UIColor {
         return UIColor(red: CGFloat(arc4random_uniform(256)) / 255.0,
                        green: CGFloat(arc4random_uniform(256)) / 255.0,
                        blue: CGFloat(arc4random_uniform(256)) / 255.0,
@@ -22,11 +22,11 @@ public extension HMNameSpace where Base: UIColor {
     // MARK: - 将颜色转换成图片
 
     /// 将颜色转换成图片
-    func toImage() -> UIImage? {
+    func hm_toImage() -> UIImage? {
         let rect = CGRect(x: 0, y: 0, width: 1, height: 1)
         UIGraphicsBeginImageContext(rect.size)
         let context = UIGraphicsGetCurrentContext()
-        context?.setFillColor(base.cgColor)
+        context?.setFillColor(self.cgColor)
         context?.fill(rect)
         let image = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
@@ -36,8 +36,8 @@ public extension HMNameSpace where Base: UIColor {
     // MARK: - 获取颜色的hex
 
     /// 获取颜色的hex
-    func toHexStr() -> String {
-        guard let rgbComps = base.cgColor.components else {
+    func hm_toHexStr() -> String {
+        guard let rgbComps = self.cgColor.components else {
             return "#ffffff"
         }
         var rHex = "00"
@@ -87,7 +87,7 @@ public extension UIColor {
     convenience init(hex: String, alpha: CGFloat) {
         var hexWithoutSymbol = hex
         if hexWithoutSymbol.hasPrefix("#") {
-            hexWithoutSymbol = hex.hm.subString(start: 1, length: hex.count - 1)
+            hexWithoutSymbol = hex.hm_subString(start: 1, length: hex.count - 1)
         }
         let scanner = Scanner(string: hexWithoutSymbol)
         var hexInt: UInt32 = 0x0

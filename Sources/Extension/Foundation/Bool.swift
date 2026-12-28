@@ -8,20 +8,19 @@
 
 import Foundation
 
-extension Bool: HMNameSpaceCompatible {}
 
-public extension HMNameSpace where Base == Bool {
+public extension Bool {
     // MARK: - 转换成数字
 
-    /// 转换成数字:  false.int -> 0；true.int -> 1
-    var int: Int {
-        return base ? 1 : 0
+    /// 转换成数字:  false.hm_int -> 0；true.hm_int -> 1
+    var hm_int: Int {
+        return self ? 1 : 0
     }
 
     // MARK: - 转换成数字
 
-    /// 转换成字符串: false.string -> "false"；true.string -> "true"
-    var string: String {
-        return base ? "true" : "false"
+    /// 转换成字符串: false.hm_string -> "false"；true.hm_string -> "true"
+    var hm_string: String {
+        return self ? "true" : "false"
     }
 }

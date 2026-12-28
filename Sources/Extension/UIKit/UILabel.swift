@@ -53,8 +53,8 @@ public extension UILabel {
         return sizeThatFits(CGSize(width: hm_width, height: CGFloat.greatestFiniteMagnitude)).height
     }
 
-    /// hm_获取最佳宽度
-    func getEstimatedWidth() -> CGFloat {
+    /// 获取最佳宽度
+    func hm_getEstimatedWidth() -> CGFloat {
         return sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: hm_height)).width
     }
 }

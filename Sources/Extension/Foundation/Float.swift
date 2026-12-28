@@ -10,21 +10,20 @@
 import CoreGraphics
 #endif
 
-extension Float: HMNameSpaceCompatible{}
 // MARK: - 属性
-public extension HMNameSpace where Base == Float {
+public extension Float {
     ///Int
-    var int: Int {
-        return Int(self.base)
+    var hm_int: Int {
+        return Int(self)
     }
     /// Double.
-    var double: Double {
-        return Double(self.base)
+    var hm_double: Double {
+        return Double(self)
     }
     #if canImport(CoreGraphics)
     /// CGFloat.
-    var cgFloat: CGFloat {
-        return CGFloat(self.base)
+    var hm_cgFloat: CGFloat {
+        return CGFloat(self)
     }
     #endif
 }

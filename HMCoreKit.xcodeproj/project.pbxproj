@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0A6B66BB2FDBE2D1008AF24D /* HMAppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6B66BA2FDBE2D1008AF24D /* HMAppEnvironment.swift */; };
+		0A6F58B130E23AA300F39A53 /* CHANGELOG.md in Resources */ = {isa = PBXBuildFile; fileRef = 0A6F58B030E23AA200F39A53 /* CHANGELOG.md */; };
 		39862B2324E0107B00DA4A1D /* BlockBarButtonItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39862B2224E0107B00DA4A1D /* BlockBarButtonItem.swift */; };
 		39C43F6D2442147700BBCEF7 /* HMCoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 39C43F632442147700BBCEF7 /* HMCoreKit.framework */; };
 		39C43F722442147700BBCEF7 /* HMCoreKitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C43F712442147700BBCEF7 /* HMCoreKitTests.swift */; };
@@ -54,7 +55,6 @@
 		41012F222449C25400D7EACC /* CGRect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EE42449C25400D7EACC /* CGRect.swift */; };
 		41012F232449C25400D7EACC /* Calendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EE52449C25400D7EACC /* Calendar.swift */; };
 		41012F242449C25400D7EACC /* Float.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EE62449C25400D7EACC /* Float.swift */; };
-		41012F252449C25400D7EACC /* HMNameSpace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EE82449C25400D7EACC /* HMNameSpace.swift */; };
 		41012F262449C25400D7EACC /* BlockPan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EEA2449C25400D7EACC /* BlockPan.swift */; };
 		41012F272449C25400D7EACC /* BlockSwipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EEB2449C25400D7EACC /* BlockSwipe.swift */; };
 		41012F282449C25400D7EACC /* BlockPinch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41012EEC2449C25400D7EACC /* BlockPinch.swift */; };
@@ -78,6 +78,7 @@
 
 /* Begin PBXFileReference section */
 		0A6B66BA2FDBE2D1008AF24D /* HMAppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMAppEnvironment.swift; sourceTree = "<group>"; };
+		0A6F58B030E23AA200F39A53 /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
 		39862B2224E0107B00DA4A1D /* BlockBarButtonItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockBarButtonItem.swift; sourceTree = "<group>"; };
 		39C43F632442147700BBCEF7 /* HMCoreKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HMCoreKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		39C43F662442147700BBCEF7 /* HMCoreKit.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HMCoreKit.h; sourceTree = "<group>"; };
@@ -127,7 +128,6 @@
 		41012EE42449C25400D7EACC /* CGRect.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CGRect.swift; sourceTree = "<group>"; };
 		41012EE52449C25400D7EACC /* Calendar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Calendar.swift; sourceTree = "<group>"; };
 		41012EE62449C25400D7EACC /* Float.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Float.swift; sourceTree = "<group>"; };
-		41012EE82449C25400D7EACC /* HMNameSpace.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HMNameSpace.swift; sourceTree = "<group>"; };
 		41012EEA2449C25400D7EACC /* BlockPan.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BlockPan.swift; sourceTree = "<group>"; };
 		41012EEB2449C25400D7EACC /* BlockSwipe.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BlockSwipe.swift; sourceTree = "<group>"; };
 		41012EEC2449C25400D7EACC /* BlockPinch.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BlockPinch.swift; sourceTree = "<group>"; };
@@ -161,6 +161,7 @@
 		39C43F592442147700BBCEF7 = {
 			isa = PBXGroup;
 			children = (
+				0A6F58B030E23AA200F39A53 /* CHANGELOG.md */,
 				414743EF24A1EC7B00F924F8 /* README.md */,
 				41012F2C2449C3D000D7EACC /* HMCoreKit.podspec */,
 				41012EAC2449C23500D7EACC /* Sources */,
@@ -222,7 +223,6 @@
 		41012EBD2449C25400D7EACC /* Extension */ = {
 			isa = PBXGroup;
 			children = (
-				41012EE72449C25400D7EACC /* Base */,
 				41012EBE2449C25400D7EACC /* UIKit */,
 				41012ED62449C25400D7EACC /* Foundation */,
 			);
@@ -280,14 +280,6 @@
 				41012EE62449C25400D7EACC /* Float.swift */,
 			);
 			path = Foundation;
-			sourceTree = "<group>";
-		};
-		41012EE72449C25400D7EACC /* Base */ = {
-			isa = PBXGroup;
-			children = (
-				41012EE82449C25400D7EACC /* HMNameSpace.swift */,
-			);
-			path = Base;
 			sourceTree = "<group>";
 		};
 		41012EE92449C25400D7EACC /* BlockUI */ = {
@@ -405,6 +397,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				414743F024A1EC7B00F924F8 /* README.md in Resources */,
+				0A6F58B130E23AA300F39A53 /* CHANGELOG.md in Resources */,
 				41012F2D2449C3D000D7EACC /* HMCoreKit.podspec in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -429,7 +422,6 @@
 				41012EFE2449C25400D7EACC /* UIScrollView.swift in Sources */,
 				41012F082449C25400D7EACC /* UITextField.swift in Sources */,
 				41012F192449C25400D7EACC /* NSObject.swift in Sources */,
-				41012F252449C25400D7EACC /* HMNameSpace.swift in Sources */,
 				41012F092449C25400D7EACC /* UIViewLayer.swift in Sources */,
 				41012F112449C25400D7EACC /* UIViewFrame.swift in Sources */,
 				41012F162449C25400D7EACC /* Array.swift in Sources */,

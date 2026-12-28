@@ -48,8 +48,8 @@ public enum URFontName: String {
 
 // MARK: - 初始化方法
 
-public extension HMNameSpace where Base == UIFont {
-    static func font(_ name: URFontName, type: URFontType, size: CGFloat) -> UIFont? {
+public extension UIFont {
+    static func hm_font(_ name: URFontName, type: URFontType, size: CGFloat) -> UIFont? {
         // Using type
         let fontName = name.rawValue + "-" + type.rawValue
         if let font = UIFont(name: fontName, size: size) {

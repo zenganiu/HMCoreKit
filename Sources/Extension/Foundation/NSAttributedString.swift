@@ -143,7 +143,7 @@ public extension NSAttributedString {
     func hm_addAttribute(regex: String,
                          attributes: [NSAttributedString.Key: Any]) -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
-        let ranges = copy.string.hm.findForRegexInRange(regex)
+        let ranges = copy.string.hm_findForRegexInRange(regex)
         for range in ranges {
             copy.addAttributes(attributes, range: range)
         }
