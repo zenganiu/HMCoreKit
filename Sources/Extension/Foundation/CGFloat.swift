@@ -8,88 +8,87 @@
 
 import UIKit
 
-extension CGFloat: HMNameSpaceCompatible {}
 
 // MARK: - 属性
 
-public extension HMNameSpace where Base == CGFloat {
+public extension CGFloat {
     // MARK: - 角度转换成弧度
 
     /// 角度转换成弧度
-    var degreesToRadians: CGFloat {
-        return .pi * base / 180.0
+    var hm_degreesToRadians: CGFloat {
+        return .pi * self / 180.0
     }
 
     // MARK: - 弧度转换成角度
 
     /// 弧度转换成角度
-    var radiansToDegrees: CGFloat {
-        return base * 180 / CGFloat.pi
+    var hm_radiansToDegrees: CGFloat {
+        return self * 180 / CGFloat.pi
     }
 
     // MARK: - 绝对值
 
     /// 绝对值
-    var abs: CGFloat {
-        return Swift.abs(base)
+    var hm_abs: CGFloat {
+        return Swift.abs(self)
     }
 
     // MARK: - 向上取整，返回的是大于或等于原数,并且与之最接近的整数
 
     /// 向上取整，返回的是大于或等于原数,并且与之最接近的整数
-    var ceil: CGFloat {
-        return Foundation.ceil(base)
+    var hm_ceil: CGFloat {
+        return Foundation.ceil(self)
     }
 
     // MARK: - 向下取整，它返回的是小于或等于原数,并且与之最接近的整
 
     /// 向下取整，它返回的是小于或等于原数,并且与之最接近的整数
-    var floor: CGFloat {
-        return Foundation.floor(base)
+    var hm_floor: CGFloat {
+        return Foundation.floor(self)
     }
 
     // MARK: - 是否是正数
 
     /// 是否是正数
-    var isPositive: Bool {
-        return base > 0
+    var hm_isPositive: Bool {
+        return self > 0
     }
 
     // MARK: - 是否是负数
 
     /// 是否是负数
-    var isNegative: Bool {
-        return base < 0
+    var hm_isNegative: Bool {
+        return self < 0
     }
 
     // MARK: - 转换为整型
 
     /// 转换为整型
-    var int: Int {
-        return Int(base)
+    var hm_int: Int {
+        return Int(self)
     }
 
     // MARK: - 转换为单精度浮点型
 
     /// 转换为单精度浮点型
-    var float: Float {
-        return Float(base)
+    var hm_float: Float {
+        return Float(self)
     }
 
     // MARK: - 转换为双精度浮点型
 
     /// 转换为双精度浮点型
-    var double: Double {
-        return Double(base)
+    var hm_double: Double {
+        return Double(self)
     }
 }
 
 //MARK: - 类方法
-public extension HMNameSpace where Base == CGFloat {
+public extension CGFloat {
     // MARK: - 随机数
 
     /// 随机数
-    static func random() -> CGFloat {
+    static func hm_random() -> CGFloat {
         return CGFloat(Float(arc4random()) / Float.greatestFiniteMagnitude)
     }
 }

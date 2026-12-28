@@ -152,14 +152,15 @@ public extension UIViewController {
         if let popoverPresentationVC = popoverContent.popoverPresentationController {
             popoverPresentationVC.sourceView = view
             popoverPresentationVC.sourceRect = CGRect(origin: sourcePoint, size: .zero)
-            popoverPresentationVC.delegate = self
+            popoverPresentationVC.delegate = delegate ?? self
         }
 
         present(popoverContent, animated: animated, completion: completion)
     }
 }
 
-extension UIViewController: UIPopoverPresentationControllerDelegate {
+extension UIViewController: @retroactive UIAdaptivePresentationControllerDelegate {}
+extension UIViewController: @retroactive UIPopoverPresentationControllerDelegate {
     public func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle {
         return .popover
     }

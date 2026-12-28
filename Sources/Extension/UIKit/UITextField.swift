@@ -20,7 +20,7 @@ public extension UITextField{
     @objc private func tfDidChange(textField:UITextField){
         guard let tf = textField.text else { return }
         if tf.count > textField.tag{
-            textField.text = textField.text?.hm.subString(start: 0, length: textField.tag)
+            textField.text = textField.text?.hm_subString(start: 0, length: textField.tag)
         }
     }
 }

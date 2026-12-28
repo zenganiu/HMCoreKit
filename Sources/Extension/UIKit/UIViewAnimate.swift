@@ -96,7 +96,7 @@ public extension UIView {
 
     /// Fade to specific value     with duration, delay and completion block.
     func hm_fadeTo(_ value: CGFloat, duration: TimeInterval? = UIViewDefaultFadeDuration, delay: TimeInterval? = 0.0, completion: ((Bool) -> Void)? = nil) {
-        UIView.animate(withDuration: duration ?? UIViewDefaultFadeDuration, delay: delay ?? UIViewDefaultFadeDuration, options: .curveEaseInOut, animations: {
+        UIView.animate(withDuration: duration ?? UIViewDefaultFadeDuration, delay: delay ?? 0, options: .curveEaseInOut, animations: {
             self.alpha = value
         }, completion: completion)
     }

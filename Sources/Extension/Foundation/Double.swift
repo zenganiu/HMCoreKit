@@ -11,25 +11,24 @@
 import CoreGraphics
 #endif
 
-extension Double: HMNameSpaceCompatible{}
 // MARK: - 属性
-public extension HMNameSpace where Base == Double {
+public extension Double {
     /// 转换为整型数
-    var int: Int {
-        return Int(base)
+    var hm_int: Int {
+        return Int(self)
     }
     /// 转换为单精度浮点数
-    var float: Float {
-        return Float(base)
+    var hm_float: Float {
+        return Float(self)
     }
     /// 转换为无符号的整型数
-    var uint64: UInt64{
-        return UInt64(base)
+    var hm_uint64: UInt64{
+        return UInt64(self)
     }
     #if canImport(CoreGraphics)
     /// 转换为CGFloat
-    var cgFloat: CGFloat {
-        return CGFloat(base)
+    var hm_cgFloat: CGFloat {
+        return CGFloat(self)
     }
     #endif
 }

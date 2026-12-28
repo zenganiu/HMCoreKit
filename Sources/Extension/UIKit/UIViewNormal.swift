@@ -14,14 +14,14 @@ public extension UIView {
 
     // MARK: - 便利构造函数，在视图周围添加边距
 
-    /// 便利构造函数，在视图周围添加边距
+    /// 便利构造函数，在视图周围添加边距（frame基于父视图bounds计算；不会自动addSubview）
     /// - Parameter superView: 父视图
     /// - Parameter padding: 内边距
     convenience init(superView: UIView, padding: CGFloat) {
-        self.init(frame: CGRect(x: superView.hm_x + padding,
-                                y: superView.hm_y + padding,
-                                width: superView.hm_width - padding * 2,
-                                height: superView.hm_height - padding * 2))
+        self.init(frame: CGRect(x: padding,
+                                y: padding,
+                                width: superView.bounds.width - padding * 2,
+                                height: superView.bounds.height - padding * 2))
     }
 
     // MARK: - 便利构造函数，与父视图大小一样
@@ -50,7 +50,11 @@ public extension UIView {
 
     private class func hm_loadNib<T: UIView>(_ viewType: T.Type) -> T {
         let className = viewType.hm_className
-        return Bundle(for: viewType).loadNibNamed(className, owner: nil, options: nil)!.first as! T
+        guard let objects = Bundle(for: viewType).loadNibNamed(className, owner: nil, options: nil),
+              let view = objects.first(where: { $0 is T }) as? T else {
+            fatalError("HMCoreKit: 未找到名为 \(className) 的nib，或其中不存在 \(className) 类型的视图")
+        }
+        return view
     }
 }
 
@@ -89,13 +93,15 @@ public extension UIView {
 
     // MARK: - 转换图片
 
-    /// 转换图片
+    /// 转换图片（bounds为零或截图失败时返回空UIImage）
     func hm_toImage() -> UIImage {
+        guard bounds.width > 0, bounds.height > 0 else { return UIImage() }
         UIGraphicsBeginImageContextWithOptions(bounds.size, isOpaque, 0.0)
+        defer {
+            UIGraphicsEndImageContext()
+        }
         drawHierarchy(in: bounds, afterScreenUpdates: false)
-        let img = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return img!
+        return UIGraphicsGetImageFromCurrentImageContext() ?? UIImage()
     }
 
     // MARK: - 视图最顶层的视图
