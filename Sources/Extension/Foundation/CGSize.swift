@@ -45,16 +45,14 @@ public extension HMNameSpace where Base == CGSize {
     /// SwifterSwift: Aspect fill CGSize.
     ///     let rect = CGSize(width: 20, height: 120)
     ///     let parentRect  = CGSize(width: 100, height: 60)
-    ///     let newRect = rect.aspectFit(to: parentRect)
-    ///     //newRect.width = 100 , newRect = 60
+    ///     let newRect = rect.hm.aspectFill(to: parentRect)
+    ///     //newRect.width = 100 , newRect.height = 600
     ///
     /// - Parameter boundingSize: bounding size to fill self to.
-    /// - Returns: self filled into given bounding size
+    /// - Returns: self filled into given bounding size (保持宽高比，至少覆盖 boundingSize)
     func aspectFill(to boundingSize: CGSize) -> CGSize {
-        let minRatio = max(boundingSize.width / base.width, boundingSize.height / base.height)
-        let aWidth = min(base.width * minRatio, boundingSize.width)
-        let aHeight = min(base.height * minRatio, boundingSize.height)
-        return CGSize(width: aWidth, height: aHeight)
+        let maxRatio = max(boundingSize.width / base.width, boundingSize.height / base.height)
+        return CGSize(width: base.width * maxRatio, height: base.height * maxRatio)
     }
     //MARK:-缩放
     /// 缩放

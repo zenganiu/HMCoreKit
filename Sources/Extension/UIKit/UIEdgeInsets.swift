@@ -8,7 +8,7 @@
 
 import UIKit
 
-extension UIEdgeInsets {
+public extension UIEdgeInsets {
     /// 设置相同的偏移量
     init(all: CGFloat) {
         self.init(top: all, left: all, bottom: all, right: all)

@@ -9,7 +9,7 @@
 import Foundation
 
 extension Calendar: HMNameSpaceCompatible{}
-extension HMNameSpace where Base == Calendar{
+public extension HMNameSpace where Base == Calendar {
     
     /// SwifterSwift: Return the number of days in the month for a specified 'Date'.
     ///

@@ -287,10 +287,10 @@ public extension HMNameSpace where Base == Date {
     // MARK: - 转换成字符串时间
 
     /// 转换成字符串时间
-    /// - Parameter format: 时间格式
-    func toString(format: String = "YYYY-MM-dd HH:mm:ss") -> String {
+    /// - Parameter format: 时间格式（yyyy为日历年；勿用YYYY，那是周年份，跨年会出错）
+    func toString(format: String = "yyyy-MM-dd HH:mm:ss") -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = format
         let timeStr = formatter.string(from: base)
         return timeStr
@@ -298,22 +298,22 @@ public extension HMNameSpace where Base == Date {
 
     // MARK: - 毫秒级时间戳
 
-    /// 毫秒级时间戳
+    /// 毫秒级时间戳（1970年之前的日期返回0）
     func milliStamp() -> UInt64 {
-        return UInt64(base.timeIntervalSince1970 * 1000)
+        return UInt64(max(0, base.timeIntervalSince1970 * 1000))
     }
 
     // MARK: - 秒级时间戳
 
-    /// 秒级时间戳
+    /// 秒级时间戳（1970年之前的日期返回0）
     func timeStamp() -> UInt64 {
-        return UInt64(base.timeIntervalSince1970)
+        return UInt64(max(0, base.timeIntervalSince1970))
     }
 
     // MARK: - 改变时间
 
     func adding(_ component: Calendar.Component, value: Int) -> Date {
-        return base.hm_calendar.date(byAdding: component, value: value, to: base)!
+        return base.hm_calendar.date(byAdding: component, value: value, to: base) ?? base
     }
 
     ///     let date = Date() // "Jan 12, 2017, 7:07 PM"

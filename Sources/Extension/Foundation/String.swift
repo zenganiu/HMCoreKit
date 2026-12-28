@@ -36,6 +36,7 @@ public extension HMNameSpace where Base == String {
 
     /// 内容转换为驼峰
     var camelCased: String {
+        guard !base.isEmpty else { return base }
         let source = base.lowercased()
         let first = source[..<source.index(after: source.startIndex)]
         if source.contains(" ") {
@@ -253,13 +254,13 @@ public extension HMNameSpace where Base == String {
         return regex(pattern: pattern)
     }
     
-    /// URL参数转化成字典
+    /// URL参数转化成字典（如 "a=1&b=%E4%B8%AD"，自动百分号解码）
     var queryParameters: [String: String]? {
-        
-        let params = self.base.removingPercentEncoding ?? ""
-        let url = URL(string: "https://www.apple.com/query?\(params)")!
-
-        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: true), let queryItems = components.queryItems else {
+        var components = URLComponents()
+        // 按百分号编码的query解析，由queryItems负责解码；
+        // 不能先整体解码再拼URL，否则中文/空格会导致URL构造失败，值中编码的&、=也会被破坏
+        components.percentEncodedQuery = base
+        guard let queryItems = components.queryItems else {
             return nil
         }
 
@@ -313,7 +314,8 @@ public extension HMNameSpace where Base == String {
     func toDate(format: String = "yyyy-MM-dd HH:mm:ss") -> Date? {
         let formatter = DateFormatter()
         formatter.dateFormat = format
-        formatter.locale = Locale(identifier: "zh_CN")
+        // 固定格式必须用en_US_POSIX，避免用户地区/历法设置影响解析
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         let date = formatter.date(from: base)
         return date
     }
@@ -321,19 +323,18 @@ public extension HMNameSpace where Base == String {
     // MARK: - md5加密
 
     /// md5加密
-    /// - Parameter digit: 字符位数；默认16位
-    func md5(digit: Int = 16) -> String {
-        guard let cStr = self.base.cString(using: .utf8) else {
-            return ""
+    /// - Parameter digit: 字符位数；32为完整MD5（默认），16取32位结果的中间16位（第8~24位）
+    func md5(digit: Int = 32) -> String {
+        let data = Data(base.utf8)
+        var digest = [UInt8](repeating: 0, count: Int(CC_MD5_DIGEST_LENGTH))
+        data.withUnsafeBytes { bytes in
+            _ = CC_MD5(bytes.baseAddress, CC_LONG(data.count), &digest)
         }
-        let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: digit)
-        CC_MD5(cStr, CC_LONG(strlen(cStr)), buffer)
-        var md5Str = String()
-        for i in 0 ..< digit {
-            md5Str += String(format: "%02x", buffer[i])
+        let full = digest.map { String(format: "%02x", $0) }.joined()
+        if digit == 16 {
+            return String(full.dropFirst(8).prefix(16))
         }
-        free(buffer)
-        return md5Str
+        return full
     }
 
     // MARK: - 正则查找符合的子串，并返回所有符合的子串数组
@@ -342,8 +343,12 @@ public extension HMNameSpace where Base == String {
     /// - Parameter regex: 正则表达式
     func findForRegexInText(_ regex: String) -> [String] {
         let regular = try? NSRegularExpression(pattern: regex, options: [])
-        let results = regular?.matches(in: base, options: [], range: NSRange(location: 0, length: length)) ?? []
-        return results.map { self.subString(start: $0.range.location, length: $0.range.length) }
+        let results = regular?.matches(in: base, options: [], range: NSRange(location: 0, length: base.utf16.count)) ?? []
+        // NSRange是UTF-16偏移，必须转成String.Index再截取，否则emoji等多UTF-16单元字符会截乱
+        return results.compactMap { result in
+            guard let range = Range(result.range, in: base) else { return nil }
+            return String(base[range])
+        }
     }
 
     // MARK: - 正则查找符合的子串，并返回所有符合的子串位置
@@ -352,18 +357,20 @@ public extension HMNameSpace where Base == String {
     /// - Parameter regex: 正则表达式
     func findForRegexInRange(_ regex: String) -> [NSRange] {
         let regular = try? NSRegularExpression(pattern: regex, options: [])
-        let results = regular?.matches(in: base, options: [], range: NSRange(location: 0, length: length)) ?? []
+        let results = regular?.matches(in: base, options: [], range: NSRange(location: 0, length: base.utf16.count)) ?? []
         return results.map { $0.range }
     }
 
     // MARK: - 正则是否匹配
 
     /// 正则是否匹配
-    /// - Parameter pattern: 正则表达式
-    func regex(pattern: String) -> Bool {
+    /// - Parameters:
+    ///   - pattern: 正则表达式
+    ///   - options: 匹配选项；默认忽略大小写（保持旧行为），需要大小写敏感时传[]
+    func regex(pattern: String, options: NSRegularExpression.Options = .caseInsensitive) -> Bool {
         do {
-            let regex = try NSRegularExpression(pattern: pattern, options: NSRegularExpression.Options.caseInsensitive)
-            let matches = regex.matches(in: base, options: NSRegularExpression.MatchingOptions.reportProgress, range: NSMakeRange(0, base.count))
+            let regex = try NSRegularExpression(pattern: pattern, options: options)
+            let matches = regex.matches(in: base, options: [], range: NSRange(location: 0, length: base.utf16.count))
             return matches.count > 0
         } catch {
             return false

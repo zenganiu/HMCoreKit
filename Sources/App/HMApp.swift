@@ -258,22 +258,20 @@ public extension HMApp {
 
     /// 获取当前连接SSID
     ///
+    /// 注意：iOS 13+ 需要定位权限及Access WiFi Information能力，
+    /// iOS 14起CNCopyCurrentNetworkInfo已废弃，拿不到时返回空字符串
     /// - Returns: SSID
     static func getUsedSSID() -> String {
-        let interfaces = CNCopySupportedInterfaces()
-        var ssid = ""
-        if interfaces != nil {
-            let interfacesArray = CFBridgingRetain(interfaces) as! Array<AnyObject>
-            if interfacesArray.count > 0 {
-                let interfaceName = interfacesArray[0] as! CFString
-                let ussafeInterfaceData = CNCopyCurrentNetworkInfo(interfaceName)
-                if ussafeInterfaceData != nil {
-                    let interfaceData = ussafeInterfaceData as! Dictionary<String, Any>
-                    ssid = interfaceData["SSID"]! as! String
-                }
+        guard let interfaces = CNCopySupportedInterfaces() as? [String] else {
+            return ""
+        }
+        for interface in interfaces {
+            if let info = CNCopyCurrentNetworkInfo(interface as CFString) as? [String: Any],
+               let ssid = info["SSID"] as? String {
+                return ssid
             }
         }
-        return ssid
+        return ""
     }
 
     // MARK: - keywindow

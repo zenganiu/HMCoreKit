@@ -13,7 +13,7 @@ public enum HM {
     // MARK: - 始终输出日志，true始终输出
 
     /// 始终输出日志，true始终输出
-    static var isAlwaysLogger: Bool = false
+    public static var isAlwaysLogger: Bool = false
 }
 
 // MARK: - 全局函数

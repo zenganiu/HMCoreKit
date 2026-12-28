@@ -64,12 +64,17 @@ public extension HMNameSpace where Base: UIImage {
 
     /// SwifterSwift: UIImage Cropped to CGRect.
     ///
-    /// - Parameter rect: CGRect to crop UIImage to.
+    /// - Parameter rect: CGRect to crop UIImage to (点坐标，内部按scale换算为像素).
     /// - Returns: cropped UIImage
     func cropped(to rect: CGRect) -> UIImage {
         guard rect.size.width <= base.size.width && rect.size.height <= base.size.height else { return base }
-        guard let image: CGImage = base.cgImage?.cropping(to: rect) else { return base }
-        return UIImage(cgImage: image)
+        // cgImage是像素坐标，rect是点坐标，必须乘scale
+        let pixelRect = CGRect(x: rect.origin.x * base.scale,
+                               y: rect.origin.y * base.scale,
+                               width: rect.size.width * base.scale,
+                               height: rect.size.height * base.scale)
+        guard let image: CGImage = base.cgImage?.cropping(to: pixelRect) else { return base }
+        return UIImage(cgImage: image, scale: base.scale, orientation: base.imageOrientation)
     }
 
     /// SwifterSwift: UIImage scaled to height with respect to aspect ratio.
@@ -161,6 +166,9 @@ public extension HMNameSpace where Base: UIImage {
     /// - Parameter color: 颜色
     func filled(withColor color: UIColor) -> UIImage {
         UIGraphicsBeginImageContextWithOptions(base.size, false, base.scale)
+        defer {
+            UIGraphicsEndImageContext()
+        }
         color.setFill()
         guard let context = UIGraphicsGetCurrentContext() else { return base }
         context.translateBy(x: 0, y: base.size.height)
@@ -170,9 +178,7 @@ public extension HMNameSpace where Base: UIImage {
         guard let mask = base.cgImage else { return base }
         context.clip(to: rect, mask: mask)
         context.fill(rect)
-        let newImage = UIGraphicsGetImageFromCurrentImageContext()!
-        UIGraphicsEndImageContext()
-        return newImage
+        return UIGraphicsGetImageFromCurrentImageContext() ?? base
     }
 
     // MARK: -设置图片前景色
@@ -190,7 +196,7 @@ public extension HMNameSpace where Base: UIImage {
         color.setFill()
         context?.fill(drawRect)
         base.draw(in: drawRect, blendMode: blendMode, alpha: 1.0)
-        return UIGraphicsGetImageFromCurrentImageContext()!
+        return UIGraphicsGetImageFromCurrentImageContext() ?? base
     }
 
     // MARK: -添加圆角

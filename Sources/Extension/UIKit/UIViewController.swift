@@ -152,7 +152,7 @@ public extension UIViewController {
         if let popoverPresentationVC = popoverContent.popoverPresentationController {
             popoverPresentationVC.sourceView = view
             popoverPresentationVC.sourceRect = CGRect(origin: sourcePoint, size: .zero)
-            popoverPresentationVC.delegate = self
+            popoverPresentationVC.delegate = delegate ?? self
         }
 
         present(popoverContent, animated: animated, completion: completion)

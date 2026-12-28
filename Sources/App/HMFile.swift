@@ -61,7 +61,7 @@ public final class HMFile {
         }
 
         do {
-            try fileManager.createDirectory(atPath: path, withIntermediateDirectories: false, attributes: nil)
+            try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: nil)
         } catch {
             HM.logger(content: "文件将创建失败: \(error.localizedDescription)")
         }
@@ -76,24 +76,21 @@ public final class HMFile {
             return 0
         }
 
-        do {
-            let contents = try fileManager.contentsOfDirectory(atPath: path)
-            var folderSize: Int64 = 0
-
-            for content in contents {
-                do {
-                    let fullPath = path + "/" + content
-                    let fileAttributes = try fileManager.attributesOfItem(atPath: fullPath)
-                    folderSize += fileAttributes[FileAttributeKey.size] as? Int64 ?? 0
-
-                } catch {
-                    continue
-                }
-            }
-            return folderSize
-        } catch {
+        // 递归遍历所有子目录，只累加普通文件的大小
+        guard let enumerator = fileManager.enumerator(atPath: path) else {
             return 0
         }
+        var folderSize: Int64 = 0
+        for case let content as String in enumerator {
+            let fullPath = (path as NSString).appendingPathComponent(content)
+            guard let fileAttributes = try? fileManager.attributesOfItem(atPath: fullPath),
+                  let fileType = fileAttributes[.type] as? FileAttributeType,
+                  fileType == .typeRegular else {
+                continue
+            }
+            folderSize += fileAttributes[.size] as? Int64 ?? 0
+        }
+        return folderSize
     }
 
     // MARK: - 删除文件: URL路径
@@ -216,8 +213,10 @@ public final class HMFile {
                          completionHandler: ((_ success: Bool, _ error: Error?) -> Void)? = nil) {
         do {
             try fileManager.copyItem(atPath: oldPath, toPath: newPath)
+            completionHandler?(true, nil)
         } catch {
             HM.logger(content: "复制文件失败: \(error.localizedDescription)")
+            completionHandler?(false, error)
         }
     }
 
