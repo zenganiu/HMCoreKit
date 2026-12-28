@@ -76,14 +76,16 @@ public extension UIColor {
 
     /// hex初始化
     /// - Parameter hex: 颜色hex   #FFFFFF
+    @available(*, deprecated, renamed: "init(hexStr:)", message: "请使用 init(hexStr:)，支持 fff/ffffff/ffffffff，可带 # 前缀")
     convenience init(hex: String) {
-        self.init(hex: hex, alpha: 1)
+        self.init(hexStr: hex)
     }
 
     /// 初始化 RGB十六进制字符串
     /// - Parameters:
     ///   - hex: 颜色hex   #FFFFFF
     ///   - alpha: 透明度 0~1
+    @available(*, deprecated, message: "请使用 init(hexStr:)，支持 fff/ffffff/ffffffff，可带 # 前缀；8位十六进制末两位即透明度")
     convenience init(hex: String, alpha: CGFloat) {
         var hexWithoutSymbol = hex
         if hexWithoutSymbol.hasPrefix("#") {
@@ -112,5 +114,43 @@ public extension UIColor {
             green: CGFloat(g) / 255,
             blue: CGFloat(b) / 255,
             alpha: alpha)
+    }
+
+    /// 十六进制字符串初始化
+    ///
+    /// 支持以下格式，`#` 前缀可有可无，忽略首尾空白：
+    /// - 3位 RGB：`fff`、`#f0a`（每位重复扩展，如 f -> ff）
+    /// - 6位 RRGGBB：`ffffff`、`#FF00AA`
+    /// - 8位 RRGGBBAA：`ffffffff`、`#FF00AA80`（末两位为透明度）
+    ///
+    /// 非法输入（含非十六进制字符、长度不是3/6/8位）回退为白色
+    /// - Parameter hexStr: 十六进制颜色字符串
+    convenience init(hexStr: String) {
+        let trimmed = hexStr.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hex = trimmed.hasPrefix("#") ? String(trimmed.dropFirst()) : trimmed
+        // 默认白色，非法输入时回退
+        var r: CGFloat = 1, g: CGFloat = 1, b: CGFloat = 1, a: CGFloat = 1
+        var value: UInt64 = 0
+        let isValid = !hex.isEmpty && hex.allSatisfy { $0.isASCII && $0.isHexDigit }
+        if isValid, Scanner(string: hex).scanHexInt64(&value) {
+            switch hex.count {
+            case 3: // RGB，每位重复扩展：f -> ff
+                r = CGFloat((value >> 8) & 0xF) / 15.0
+                g = CGFloat((value >> 4) & 0xF) / 15.0
+                b = CGFloat(value & 0xF) / 15.0
+            case 6: // RRGGBB
+                r = CGFloat((value >> 16) & 0xFF) / 255.0
+                g = CGFloat((value >> 8) & 0xFF) / 255.0
+                b = CGFloat(value & 0xFF) / 255.0
+            case 8: // RRGGBBAA，末两位为透明度
+                r = CGFloat((value >> 24) & 0xFF) / 255.0
+                g = CGFloat((value >> 16) & 0xFF) / 255.0
+                b = CGFloat((value >> 8) & 0xFF) / 255.0
+                a = CGFloat(value & 0xFF) / 255.0
+            default:
+                break
+            }
+        }
+        self.init(red: r, green: g, blue: b, alpha: a)
     }
 }
