@@ -7,33 +7,86 @@
 //
 
 import XCTest
+import UIKit
+@testable import HMCoreKit
 
+final class IntExtensionTest: XCTestCase {
 
-class IntExtensionTest: XCTestCase {
-    
+    // MARK: - hm_degreesToRadians
 
-    
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+    func testDegreesToRadians_180EqualsPi() {
+        XCTAssertEqual(180.hm_degreesToRadians, Double.pi, accuracy: 0.000001)
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-    
-    func testExample() throws {
-        
-        let degree = 30
-        
-        
-        
+    func testDegreesToRadians_zero() {
+        XCTAssertEqual(0.hm_degreesToRadians, 0, accuracy: 0.000001)
     }
 
-    func testPerformanceExample() throws {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
-        }
+    func testDegreesToRadians_negative() {
+        XCTAssertEqual((-90).hm_degreesToRadians, -Double.pi / 2, accuracy: 0.000001)
     }
 
+    // MARK: - hm_radiansToDegrees
+
+    func testRadiansToDegrees_piEquals180() {
+        // hm_radiansToDegrees 定义在 CGFloat 上：π 弧度 = 180 度
+        XCTAssertEqual(CGFloat(Double.pi).hm_radiansToDegrees, 180, accuracy: 0.000001)
+        XCTAssertEqual(CGFloat(-Double.pi / 2).hm_radiansToDegrees, -90, accuracy: 0.000001)
+    }
+
+    // MARK: - 数值转换
+
+    func testUIntConversion() {
+        XCTAssertEqual(8.hm_uInt, UInt(8))
+    }
+
+    func testDoubleConversion() {
+        XCTAssertEqual(8.hm_double, 8, accuracy: 0.000001)
+    }
+
+    func testFloatConversion() {
+        XCTAssertEqual(8.hm_float, Float(8))
+    }
+
+    func testCGFloatConversion() {
+        XCTAssertEqual(8.hm_cgFloat, CGFloat(8))
+    }
+
+    // MARK: - hm_digits
+
+    func testDigits_positive() {
+        XCTAssertEqual(123.hm_digits, [1, 2, 3])
+    }
+
+    func testDigits_negative_ignoresSign() {
+        XCTAssertEqual((-456).hm_digits, [4, 5, 6])
+    }
+
+    func testDigits_zero() {
+        XCTAssertEqual(0.hm_digits, [0])
+    }
+
+    func testDigits_singleDigit() {
+        XCTAssertEqual(7.hm_digits, [7])
+    }
+
+    // MARK: - hm_digitsCount
+
+    func testDigitsCount_zero() {
+        XCTAssertEqual(0.hm_digitsCount, 1)
+    }
+
+    func testDigitsCount_singleDigit() {
+        XCTAssertEqual(9.hm_digitsCount, 1)
+    }
+
+    func testDigitsCount_multipleDigits() {
+        XCTAssertEqual(10.hm_digitsCount, 2)
+        XCTAssertEqual(123.hm_digitsCount, 3)
+        XCTAssertEqual(1000.hm_digitsCount, 4)
+    }
+
+    func testDigitsCount_negative_ignoresSign() {
+        XCTAssertEqual((-456).hm_digitsCount, 3)
+    }
 }

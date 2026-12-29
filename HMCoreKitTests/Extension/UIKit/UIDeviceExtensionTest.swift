@@ -51,4 +51,36 @@ final class UIDeviceExtensionTest: XCTestCase {
             XCTAssertTrue(UIDevice.hm_isPhone() || UIDevice.current.userInterfaceIdiom == .mac)
         }
     }
+
+    // MARK: - hm_deviceLanguage()
+
+    func testDeviceLanguage_isNotEmpty() {
+        XCTAssertFalse(UIDevice.hm_deviceLanguage().isEmpty)
+    }
+
+    // MARK: - hm_deviceName()
+
+    func testDeviceName_isNotEmpty() {
+        XCTAssertFalse(UIDevice.hm_deviceName().isEmpty)
+    }
+
+    // MARK: - hm_systemFloatVersion()
+
+    func testSystemFloatVersion_isPositive() {
+        XCTAssertGreaterThan(UIDevice.hm_systemFloatVersion(), 0)
+    }
+
+    // MARK: - hm_uuid()
+
+    func testUuid_isNotEmpty() {
+        let uuid = UIDevice.hm_uuid()
+        XCTAssertNotNil(uuid)
+        XCTAssertFalse(uuid?.isEmpty ?? true)
+    }
+
+    // MARK: - hm_modelName
+
+    func testModelName_isNotEmpty() {
+        XCTAssertFalse(UIDevice.hm_modelName.isEmpty)
+    }
 }

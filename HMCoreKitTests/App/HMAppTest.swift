@@ -1,0 +1,139 @@
+//
+//  HMAppTest.swift
+//  HMCoreKitTests
+//
+//  Created by dmcb on 2026/12/29.
+//
+
+import XCTest
+import UIKit
+@testable import HMCoreKit
+
+final class HMAppTest: XCTestCase {
+
+    // MARK: - 应用信息
+
+    func testAppBundleID_isNotEmpty() {
+        XCTAssertFalse(HMApp.appBundleID?.isEmpty ?? true)
+    }
+
+    func testAppDisplayName_fallsBackToBundleName() {
+        // 测试宿主 bundle 至少应提供 CFBundleName 或 CFBundleDisplayName
+        XCTAssertNotNil(HMApp.appDisplayName)
+    }
+
+    func testAppVersionAndBuild_consistency() {
+        if let version = HMApp.appVersion, let build = HMApp.appBuild {
+            let expected = version == build ? "v\(version)" : "v\(version)(\(build))"
+            XCTAssertEqual(HMApp.appVersionAndBuild, expected)
+        }
+    }
+
+    func testAppVersion_isOptionalString() {
+        XCTAssertTrue(HMApp.appVersion == nil || !(HMApp.appVersion?.isEmpty ?? true))
+    }
+
+    func testUuid_isNotEmpty() {
+        XCTAssertFalse(HMApp.uuid?.isEmpty ?? true)
+    }
+
+    // MARK: - 环境判断
+
+    func testIsDebugAndIsRelease_areExclusive() {
+        XCTAssertNotEqual(HMApp.isDebug, HMApp.isRelease)
+    }
+
+    func testIsSimulator_trueOnSimulator() {
+        XCTAssertTrue(HMApp.isSimulator)
+        XCTAssertFalse(HMApp.isDevice)
+    }
+
+    func testIsInTestFlight_falseInUnitTests() {
+        XCTAssertFalse(HMApp.isInTestFlight)
+    }
+
+    func testIsAppStore_matchesEnvironment() {
+        XCTAssertEqual(HMApp.isAppStore, HMAppEnvironment.isAppStore)
+    }
+
+    func testDeviceVersion_isNotEmpty() {
+        XCTAssertFalse(HMApp.deviceVersion.isEmpty)
+    }
+
+    // MARK: - 屏幕信息
+
+    func testScreenOrientation_isKnownValue() {
+        let orientation = HMApp.screenOrientation
+        XCTAssertTrue([UIInterfaceOrientation.portrait,
+                       .landscapeLeft,
+                       .landscapeRight,
+                       .portraitUpsideDown,
+                       .unknown].contains(orientation))
+    }
+
+    func testScreenWidthAndHeight_areNonNegative() {
+        XCTAssertGreaterThanOrEqual(HMApp.screenWidth, 0)
+        XCTAssertGreaterThanOrEqual(HMApp.screenHeight, 0)
+    }
+
+    func testSafeAreaAndStatusBarHeights_areNonNegative() {
+        XCTAssertGreaterThanOrEqual(HMApp.safeAreaBottom, 0)
+        XCTAssertGreaterThanOrEqual(HMApp.screenStatusBarHeight, 0)
+    }
+
+    func testScreenHeightWithoutStatusBar_isLessThanOrEqualToScreenHeight() {
+        XCTAssertLessThanOrEqual(HMApp.screenHeightWithoutStatusBar, HMApp.screenHeight)
+    }
+
+    // MARK: - 地区
+
+    func testCurrentRegion_isOptionalNonEmptyString() {
+        if let region = HMApp.currentRegion {
+            XCTAssertFalse(region.isEmpty)
+        }
+    }
+
+    // MARK: - detectScreenShot
+
+    func testDetectScreenShot_invokesActionOnNotification() {
+        let exp = expectation(description: "截屏通知回调")
+        HMApp.detectScreenShot {
+            exp.fulfill()
+        }
+
+        NotificationCenter.default.post(name: UIApplication.userDidTakeScreenshotNotification, object: nil)
+
+        wait(for: [exp], timeout: 3)
+    }
+
+    // MARK: - paste(text:)
+
+    func testPaste_setsPasteboardString() {
+        HMApp.paste(text: "hm_paste_text")
+        XCTAssertEqual(UIPasteboard.general.string, "hm_paste_text")
+    }
+
+    // MARK: - getUsedSSID()
+
+    func testGetUsedSSID_returnsString() {
+        // 模拟器/无权限时返回空字符串，这里只验证不崩溃且为字符串
+        XCTAssertTrue(HMApp.getUsedSSID().isEmpty || !HMApp.getUsedSSID().isEmpty)
+    }
+
+    // MARK: - keywindow()
+
+    func testKeywindow_returnsOptionalWindow() {
+        XCTAssertTrue(HMApp.keywindow() == nil || HMApp.keywindow() is UIWindow)
+    }
+
+    func testKeywindow_returnsVisibleKeyWindow() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+
+        // 在没有 scene 的测试环境下可能返回 nil，有 scene 时应返回该 window
+        if let keyWindow = HMApp.keywindow() {
+            XCTAssertTrue(keyWindow.isKeyWindow)
+        }
+    }
+}

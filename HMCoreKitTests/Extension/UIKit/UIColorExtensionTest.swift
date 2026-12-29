@@ -52,4 +52,87 @@ final class UIColorExtensionTest: XCTestCase {
         XCTAssertTrue(hex.hasPrefix("#"))
         XCTAssertTrue(hex.dropFirst().allSatisfy { $0.isHexDigit })
     }
+
+    // MARK: - hm_random()
+
+    func testRandom_returnsValidColor() {
+        let color = UIColor.hm_random()
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        XCTAssertTrue(color.getRed(&r, green: &g, blue: &b, alpha: &a))
+        XCTAssertEqual(a, 1, accuracy: 0.001)
+        XCTAssertGreaterThanOrEqual(r, 0)
+        XCTAssertLessThanOrEqual(r, 1)
+        XCTAssertGreaterThanOrEqual(g, 0)
+        XCTAssertLessThanOrEqual(g, 1)
+        XCTAssertGreaterThanOrEqual(b, 0)
+        XCTAssertLessThanOrEqual(b, 1)
+    }
+
+    // MARK: - hm_toImage()
+
+    func testToImage_returnsOnePointImage() throws {
+        let image = try XCTUnwrap(UIColor.red.hm_toImage())
+        XCTAssertEqual(image.size, CGSize(width: 1, height: 1))
+    }
+
+    // MARK: - init(r:g:b:a:)
+
+    func testInitWithRGB255() {
+        let color = UIColor(r: 255, g: 0, b: 0, a: 1)
+        XCTAssertEqual(color.hm_toHexStr(), "#ff0000")
+    }
+
+    func testInitWithRGB255_alpha() {
+        let color = UIColor(r: 0, g: 0, b: 255, a: 0.5)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        XCTAssertTrue(color.getRed(&r, green: &g, blue: &b, alpha: &a))
+        XCTAssertEqual(a, 0.5, accuracy: 0.001)
+        XCTAssertEqual(b, 1, accuracy: 0.001)
+    }
+
+    // MARK: - init(hexStr:)
+
+    func testInitHexStr_threeDigits() {
+        XCTAssertEqual(UIColor(hexStr: "fff").hm_toHexStr(), "#ffffff")
+        XCTAssertEqual(UIColor(hexStr: "#f00").hm_toHexStr(), "#ff0000")
+    }
+
+    func testInitHexStr_sixDigits() {
+        XCTAssertEqual(UIColor(hexStr: "#0000FF").hm_toHexStr(), "#0000ff")
+        XCTAssertEqual(UIColor(hexStr: "00ff00").hm_toHexStr(), "#00ff00")
+    }
+
+    func testInitHexStr_eightDigits_usesAlpha() {
+        let color = UIColor(hexStr: "FF000080")
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        XCTAssertTrue(color.getRed(&r, green: &g, blue: &b, alpha: &a))
+        XCTAssertEqual(r, 1, accuracy: 0.01)
+        XCTAssertEqual(a, 128.0 / 255.0, accuracy: 0.01)
+    }
+
+    func testInitHexStr_trimsWhitespace() {
+        XCTAssertEqual(UIColor(hexStr: "  f00  ").hm_toHexStr(), "#ff0000")
+    }
+
+    func testInitHexStr_invalid_fallsBackToWhite() {
+        XCTAssertEqual(UIColor(hexStr: "GGG").hm_toHexStr(), "#ffffff")
+        XCTAssertEqual(UIColor(hexStr: "12345").hm_toHexStr(), "#ffffff")
+        XCTAssertEqual(UIColor(hexStr: "").hm_toHexStr(), "#ffffff")
+    }
+
+    // MARK: - init(hex:)（已废弃，保持兼容）
+
+    func testInitHex_deprecated_stillWorks() {
+        XCTAssertEqual(UIColor(hex: "#0000FF").hm_toHexStr(), "#0000ff")
+    }
+
+    // MARK: - init(hex:alpha:)（已废弃，保持兼容）
+
+    func testInitHexWithAlpha_deprecated_stillWorks() {
+        let color = UIColor(hex: "#FF0000", alpha: 0.25)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        XCTAssertTrue(color.getRed(&r, green: &g, blue: &b, alpha: &a))
+        XCTAssertEqual(a, 0.25, accuracy: 0.001)
+        XCTAssertEqual(r, 1, accuracy: 0.01)
+    }
 }

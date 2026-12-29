@@ -137,4 +137,111 @@ final class NSAttributedStringExtensionTest: XCTestCase {
         let color = result.attribute(.foregroundColor, at: 5, effectiveRange: nil) as? UIColor
         XCTAssertTrue(color?.isEqual(UIColor.green) == true)
     }
+
+    // MARK: - init(string:font:textColor:)
+
+    func testConvenienceInit_setsFontAndColor() {
+        let font = UIFont.systemFont(ofSize: 21)
+        let attributed = NSAttributedString(string: "abc", font: font, textColor: .red)
+
+        XCTAssertEqual(attributed.string, "abc")
+        XCTAssertEqual(attributed.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, font)
+        XCTAssertEqual(attributed.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, .red)
+    }
+
+    func testConvenienceInit_defaultsAreSystemFontAndBlack() {
+        let attributed = NSAttributedString(string: "abc")
+
+        XCTAssertEqual(attributed.attribute(.font, at: 0, effectiveRange: nil) as? UIFont,
+                       UIFont.systemFont(ofSize: 17))
+        XCTAssertEqual(attributed.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, .black)
+    }
+
+    // MARK: - hm_height(maxWidth:) / hm_width(maxHeight:)
+
+    func testHeight_singleLineIsPositive() {
+        XCTAssertGreaterThan(NSAttributedString(string: "hello").hm_height(maxWidth: 300), 0)
+    }
+
+    func testHeight_wrappedIsTallerThanSingleLine() {
+        let single = NSAttributedString(string: "hello").hm_height(maxWidth: 300)
+        let wrapped = NSAttributedString(string: String(repeating: "hello ", count: 40)).hm_height(maxWidth: 100)
+        XCTAssertGreaterThan(wrapped, single)
+    }
+
+    func testWidth_isPositive() {
+        XCTAssertGreaterThan(NSAttributedString(string: "hello").hm_width(maxHeight: 100), 0)
+    }
+
+    // MARK: - hm_italic
+
+    func testItalic_keepsFontSizeAndAddsItalicTrait() {
+        let font = UIFont.systemFont(ofSize: 18)
+        let attributed = NSAttributedString(string: "abc", font: font, textColor: .black)
+
+        let result = attributed.hm_italic()
+
+        let resultFont = try? XCTUnwrap(result.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)
+        XCTAssertEqual(resultFont?.pointSize, 18)
+        XCTAssertTrue(resultFont?.fontDescriptor.symbolicTraits.contains(.traitItalic) == true)
+    }
+
+    func testItalic_doesNotMutateOriginal() {
+        let original = NSAttributedString(string: "abc", font: .systemFont(ofSize: 18), textColor: .black)
+
+        _ = original.hm_italic()
+
+        let font = original.attribute(.font, at: 0, effectiveRange: nil) as? UIFont
+        XCTAssertFalse(font?.fontDescriptor.symbolicTraits.contains(.traitItalic) == true)
+    }
+
+    func testItalic_onEmptyString_doesNotCrash() {
+        let result = NSAttributedString(string: "").hm_italic()
+        XCTAssertEqual(result.string, "")
+    }
+
+    // MARK: - hm_addAttribute(ranges:attributes:)
+
+    func testAddAttributeWithAttributesDictionary_appliesToAllRanges() {
+        let attributed = NSAttributedString(string: "abcdef")
+
+        let result = attributed.hm_addAttribute(ranges: [NSRange(location: 0, length: 2),
+                                                         NSRange(location: 4, length: 2)],
+                                               attributes: [.foregroundColor: UIColor.red])
+
+        XCTAssertEqual(result.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, .red)
+        XCTAssertEqual(result.attribute(.foregroundColor, at: 1, effectiveRange: nil) as? UIColor, .red)
+        XCTAssertNil(result.attribute(.foregroundColor, at: 2, effectiveRange: nil))
+        XCTAssertEqual(result.attribute(.foregroundColor, at: 4, effectiveRange: nil) as? UIColor, .red)
+    }
+
+    func testAddAttributeWithAttributesDictionary_emptyRanges_returnsCopy() {
+        let attributed = NSAttributedString(string: "abc")
+
+        let result = attributed.hm_addAttribute(ranges: [], attributes: [.foregroundColor: UIColor.red])
+
+        XCTAssertEqual(result.string, "abc")
+        XCTAssertNil(result.attribute(.foregroundColor, at: 0, effectiveRange: nil))
+    }
+
+    // MARK: - hm_addAttribute(regex:attributes:)
+
+    func testAddAttributeWithRegexAndAttributes_appliesToMatches() {
+        let attributed = NSAttributedString(string: "a1b22")
+
+        let result = attributed.hm_addAttribute(regex: "\\d+",
+                                                attributes: [.foregroundColor: UIColor.blue])
+
+        XCTAssertNil(result.attribute(.foregroundColor, at: 0, effectiveRange: nil))
+        XCTAssertEqual(result.attribute(.foregroundColor, at: 1, effectiveRange: nil) as? UIColor, .blue)
+        XCTAssertEqual(result.attribute(.foregroundColor, at: 3, effectiveRange: nil) as? UIColor, .blue)
+    }
+
+    func testAddAttributeWithRegexAndAttributes_noMatch_returnsUnchanged() {
+        let attributed = NSAttributedString(string: "abc")
+
+        let result = attributed.hm_addAttribute(regex: "\\d", attributes: [.foregroundColor: UIColor.blue])
+
+        XCTAssertNil(result.attribute(.foregroundColor, at: 0, effectiveRange: nil))
+    }
 }

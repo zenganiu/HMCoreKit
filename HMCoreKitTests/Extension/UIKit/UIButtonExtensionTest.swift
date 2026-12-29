@@ -146,5 +146,85 @@ final class UIButtonExtensionTest: XCTestCase {
         }
         wait(for: [exp], timeout: 2.0)
     }
+
+    // MARK: - hm_setBackgroundColor(_:forState:)
+
+    func testSetBackgroundColor_setsBackgroundImage() {
+        let button = UIButton()
+
+        button.hm_setBackgroundColor(.red, forState: .normal)
+
+        XCTAssertNotNil(button.backgroundImage(for: .normal))
+    }
+
+    func testSetBackgroundColor_differentStates() {
+        let button = UIButton()
+
+        button.hm_setBackgroundColor(.red, forState: .normal)
+        button.hm_setBackgroundColor(.blue, forState: .highlighted)
+
+        XCTAssertNotNil(button.backgroundImage(for: .normal))
+        XCTAssertNotNil(button.backgroundImage(for: .highlighted))
+    }
+
+    // MARK: - 图片属性
+
+    func testImageProperties_setAndGet() {
+        let button = UIButton()
+        let normal = UIImage(color: .red, size: CGSize(width: 1, height: 1))
+        let disabled = UIImage(color: .green, size: CGSize(width: 1, height: 1))
+        let highlighted = UIImage(color: .blue, size: CGSize(width: 1, height: 1))
+        let selected = UIImage(color: .yellow, size: CGSize(width: 1, height: 1))
+
+        button.hm_imageForNormal = normal
+        button.hm_imageForDisabled = disabled
+        button.hm_imageForHighlighted = highlighted
+        button.hm_imageForSelected = selected
+
+        XCTAssertTrue(button.hm_imageForNormal === normal)
+        XCTAssertTrue(button.hm_imageForDisabled === disabled)
+        XCTAssertTrue(button.hm_imageForHighlighted === highlighted)
+        XCTAssertTrue(button.hm_imageForSelected === selected)
+    }
+
+    func testImageProperties_defaultNil() {
+        let button = UIButton()
+        XCTAssertNil(button.hm_imageForNormal)
+        XCTAssertNil(button.hm_imageForDisabled)
+        XCTAssertNil(button.hm_imageForHighlighted)
+        XCTAssertNil(button.hm_imageForSelected)
+    }
+
+    // MARK: - 标题颜色属性
+
+    func testTitleColorProperties_setAndGet() {
+        let button = UIButton()
+
+        button.hm_titleColorForNormal = .red
+        button.hm_titleColorForDisabled = .green
+        button.hm_titleColorForHighlighted = .blue
+        button.hm_titleColorForSelected = .yellow
+
+        XCTAssertEqual(button.hm_titleColorForNormal, .red)
+        XCTAssertEqual(button.hm_titleColorForDisabled, .green)
+        XCTAssertEqual(button.hm_titleColorForHighlighted, .blue)
+        XCTAssertEqual(button.hm_titleColorForSelected, .yellow)
+    }
+
+    // MARK: - 标题属性
+
+    func testTitleProperties_setAndGet() {
+        let button = UIButton()
+
+        button.hm_titleForNormal = "normal"
+        button.hm_titleForDisabled = "disabled"
+        button.hm_titleForHighlighted = "highlighted"
+        button.hm_titleForSelected = "selected"
+
+        XCTAssertEqual(button.hm_titleForNormal, "normal")
+        XCTAssertEqual(button.hm_titleForDisabled, "disabled")
+        XCTAssertEqual(button.hm_titleForHighlighted, "highlighted")
+        XCTAssertEqual(button.hm_titleForSelected, "selected")
+    }
 }
 

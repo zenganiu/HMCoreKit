@@ -1,0 +1,44 @@
+//
+//  UIWindowExtensionTest.swift
+//  HMCoreKitTests
+//
+//  Created by dmcb on 2026/12/29.
+//
+
+import XCTest
+import UIKit
+@testable import HMCoreKit
+
+final class UIWindowExtensionTest: XCTestCase {
+
+    // MARK: - hm_switchRootVC(rootVC:options:completion:)
+
+    func testSwitchRootVC_replacesRootViewController() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let oldVC = UIViewController()
+        window.rootViewController = oldVC
+        let newVC = UIViewController()
+
+        window.hm_switchRootVC(rootVC: newVC)
+
+        XCTAssertTrue(window.rootViewController === newVC)
+    }
+
+    func testSwitchRootVC_setsFlipHorizontalTransitionStyle() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let newVC = UIViewController()
+
+        window.hm_switchRootVC(rootVC: newVC, options: .transitionCrossDissolve)
+
+        XCTAssertEqual(newVC.modalTransitionStyle, .flipHorizontal)
+    }
+
+    func testSwitchRootVC_customOptions_replacesRootViewController() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let target = UIViewController()
+
+        window.hm_switchRootVC(rootVC: target, options: .curveEaseInOut)
+
+        XCTAssertTrue(window.rootViewController === target)
+    }
+}

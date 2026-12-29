@@ -181,4 +181,71 @@ final class UIViewLayerTest: XCTestCase {
         XCTAssertEqual(view.layer.cornerRadius, 0)
         XCTAssertEqual(view.layer.maskedCorners, [])
     }
+
+    // MARK: - hm_borderTopWithPadding
+
+    func testBorderTopWithPadding_appliesPaddingOnBothSides() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 50))
+
+        view.hm_borderTopWithPadding(size: 2, color: .red, padding: 10)
+
+        let border = view.layer.sublayers?.first(where: { $0.name == "hm_borderTopWithPadding" })
+        XCTAssertEqual(border?.frame, CGRect(x: 10, y: 0, width: 80, height: 2))
+        XCTAssertEqual(border?.backgroundColor, UIColor.red.cgColor)
+    }
+
+    // MARK: - hm_borderLeft / hm_borderRight
+
+    func testBorderLeft_placesLineAtLeft() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 50))
+
+        view.hm_borderLeft(size: 3, color: .green)
+
+        let border = view.layer.sublayers?.first(where: { $0.name == "hm_borderLeft" })
+        XCTAssertEqual(border?.frame, CGRect(x: 0, y: 0, width: 3, height: 50))
+        XCTAssertEqual(border?.backgroundColor, UIColor.green.cgColor)
+    }
+
+    func testBorderRight_placesLineAtRight() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 50))
+
+        view.hm_borderRight(size: 3, color: .blue)
+
+        let border = view.layer.sublayers?.first(where: { $0.name == "hm_borderRight" })
+        XCTAssertEqual(border?.frame, CGRect(x: 97, y: 0, width: 3, height: 50))
+        XCTAssertEqual(border?.backgroundColor, UIColor.blue.cgColor)
+    }
+
+    func testBorderLeft_calledTwice_reusesSublayer() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 50))
+
+        view.hm_borderLeft(size: 1, color: .red)
+        view.hm_borderLeft(size: 2, color: .blue)
+
+        XCTAssertEqual(view.layer.sublayers?.count, 1)
+        XCTAssertEqual(view.layer.sublayers?.first?.frame, CGRect(x: 0, y: 0, width: 2, height: 50))
+    }
+
+    // MARK: - hm_roundView
+
+    func testRoundView_withoutBorderColor_usesClearBorder() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 40, height: 80))
+
+        view.hm_roundView()
+
+        XCTAssertEqual(view.layer.cornerRadius, 20)
+        XCTAssertTrue(view.layer.masksToBounds)
+        XCTAssertEqual(view.layer.borderWidth, 0)
+        XCTAssertEqual(view.layer.borderColor, UIColor.clear.cgColor)
+    }
+
+    func testRoundView_withBorderColorAndWidth() {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 40, height: 80))
+
+        view.hm_roundView(withBorderColor: .red, withBorderWidth: 2)
+
+        XCTAssertEqual(view.layer.cornerRadius, 20)
+        XCTAssertEqual(view.layer.borderWidth, 2)
+        XCTAssertEqual(view.layer.borderColor, UIColor.red.cgColor)
+    }
 }

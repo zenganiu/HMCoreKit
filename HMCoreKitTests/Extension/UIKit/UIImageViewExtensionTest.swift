@@ -218,4 +218,36 @@ final class UIImageViewExtensionTest: XCTestCase {
         XCTAssertEqual(secondImage?.size, CGSize(width: 20, height: 20))
         XCTAssertEqual(imageView.image?.size, CGSize(width: 20, height: 20))
     }
+
+    // MARK: - hm_blur(withStyle:)
+
+    func testBlur_addsVisualEffectViewAndClips() {
+        let imageView = UIImageView(frame: CGRect(x: 0, y: 0, width: 50, height: 50))
+        XCTAssertFalse(imageView.clipsToBounds)
+
+        imageView.hm_blur(withStyle: .dark)
+
+        XCTAssertTrue(imageView.clipsToBounds)
+        XCTAssertEqual(imageView.subviews.count, 1)
+        XCTAssertTrue(imageView.subviews.first is UIVisualEffectView)
+        XCTAssertEqual(imageView.subviews.first?.frame, imageView.bounds)
+    }
+
+    func testBlur_defaultStyle_doesNotCrash() {
+        let imageView = UIImageView(frame: CGRect(x: 0, y: 0, width: 50, height: 50))
+        imageView.hm_blur()
+        XCTAssertEqual(imageView.subviews.count, 1)
+    }
+
+    // MARK: - hm_blurred(withStyle:)
+
+    func testBlurred_returnsSameInstanceWithBlurApplied() {
+        let imageView = UIImageView(frame: CGRect(x: 0, y: 0, width: 50, height: 50))
+
+        let result = imageView.hm_blurred(withStyle: .extraLight)
+
+        XCTAssertTrue(result === imageView)
+        XCTAssertEqual(imageView.subviews.count, 1)
+        XCTAssertTrue(imageView.clipsToBounds)
+    }
 }
