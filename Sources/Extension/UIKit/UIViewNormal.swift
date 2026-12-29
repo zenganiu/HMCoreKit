@@ -1,22 +1,23 @@
 //
-//  Ex_UIViewNormal.swift
+//  UIViewNormal.swift
 //  HMCoreKit
 //
+//  UIView 扩展：便利初始化、Nib 加载、控制器查找与截图
 //  Created by huimin on 2019/10/11.
 //  Copyright © 2019 huimin. All rights reserved.
 //
 
 import UIKit
 
-// MARK: - 构造方法
-
 public extension UIView {
+    // MARK: - 便利初始化
 
-    // MARK: - 便利构造函数，在视图周围添加边距
-
-    /// 便利构造函数，在视图周围添加边距（frame基于父视图bounds计算；不会自动addSubview）
-    /// - Parameter superView: 父视图
-    /// - Parameter padding: 内边距
+    /// 创建带边距的视图，frame 基于父视图 bounds 四边内缩 `padding`
+    ///
+    /// - Note: 只计算 frame，不会自动 `addSubview`
+    /// - Parameters:
+    ///   - superView: 父视图（仅用于读取 bounds）
+    ///   - padding: 四边内边距
     convenience init(superView: UIView, padding: CGFloat) {
         self.init(frame: CGRect(x: padding,
                                 y: padding,
@@ -24,26 +25,29 @@ public extension UIView {
                                 height: superView.bounds.height - padding * 2))
     }
 
-    // MARK: - 便利构造函数，与父视图大小一样
-
-    /// 便利构造函数，与父视图大小一样
-    /// - Parameter superView: 父视图
+    /// 创建与父视图大小相同的视图（原点为 .zero）
+    ///
+    /// - Note: 只计算 frame，不会自动 `addSubview`
+    /// - Parameter superView: 父视图（仅用于读取尺寸）
     convenience init(superView: UIView) {
         self.init(frame: CGRect(origin: CGPoint.zero, size: superView.hm_size))
     }
 
+    /// 创建以屏幕尺寸为 frame、指定背景色的视图
+    ///
+    /// - Parameter color: 背景色
     convenience init(color: UIColor) {
         self.init(frame: .init(x: 0, y: 0, width: HM.width, height: HM.height))
         backgroundColor = color
     }
 }
 
-// MARK: -从nib加载视图
-
 public extension UIView {
-    // MARK: - 从nib加载视图
+    // MARK: - Nib 加载
 
-    /// 从nib加载视图；nib 不存在或其中没有对应类型的视图时返回 nil，不再 fatalError
+    /// 从与类同名的 Nib 加载视图
+    ///
+    /// - Returns: Nib 中第一个匹配当前类型的视图；Nib 不存在或没有对应类型时返回 `nil`
     class func hm_loadNib() -> Self? {
         return hm_loadNib(self)
     }
@@ -61,9 +65,11 @@ public extension UIView {
 }
 
 public extension UIView {
-    // MARK: - 获取view所在的控制器
+    // MARK: - 控制器查找
 
-    /// 获取某个view所在的控制器
+    /// 沿响应链向上查找视图所属的视图控制器
+    ///
+    /// - Returns: 最近的控制器；未挂在控制器视图层级中时返回 `nil`
     func hm_viewController() -> UIViewController? {
         var viewController: UIViewController?
         var next = self.next
@@ -77,9 +83,10 @@ public extension UIView {
         return viewController
     }
 
-    // MARK: - 获取某个view所在的控制器
-
-    /// 获取某个view所在的控制器
+    /// 沿响应链向上查找指定类型的视图控制器
+    ///
+    /// - Parameter controller: 目标控制器类型
+    /// - Returns: 最近的该类型控制器；不存在时返回 `nil`
     func hm_findController<T: UIViewController>(controller: T.Type) -> T? {
         var viewController: T?
         var next = self.next
@@ -93,9 +100,11 @@ public extension UIView {
         return viewController
     }
 
-    // MARK: - 转换图片
+    // MARK: - 截图与层级
 
-    /// 转换图片（bounds为零或截图失败时返回空UIImage）
+    /// 将视图内容渲染为图片
+    ///
+    /// - Returns: 截图；bounds 宽或高为 0、渲染失败时返回空 `UIImage`
     func hm_toImage() -> UIImage {
         guard bounds.width > 0, bounds.height > 0 else { return UIImage() }
         UIGraphicsBeginImageContextWithOptions(bounds.size, isOpaque, 0.0)
@@ -106,9 +115,7 @@ public extension UIView {
         return UIGraphicsGetImageFromCurrentImageContext() ?? UIImage()
     }
 
-    // MARK: - 视图最顶层的视图
-
-    /// 视图最顶层的视图
+    /// 沿 `superview` 向上获取最顶层的视图；没有父视图时返回自身
     func hm_rootView() -> UIView {
         guard let parentView = superview else {
             return self
@@ -116,9 +123,13 @@ public extension UIView {
         return parentView.hm_rootView()
     }
 
-    // MARK: - 设置视图的抗拉伸、压缩优先级
+    // MARK: - Auto Layout
 
-    /// 设置视图的抗拉伸、压缩优先级
+    /// 同时设置指定轴向的抗拉伸（Content Hugging）与抗压缩（Compression Resistance）优先级
+    ///
+    /// - Parameters:
+    ///   - priority: 优先级数值（0～1000）
+    ///   - axis: 水平或垂直方向
     func hm_setHugAndCompress(priority: Float, axis: NSLayoutConstraint.Axis) {
         setContentHuggingPriority(.init(priority), for: axis)
         setContentCompressionResistancePriority(.init(priority), for: axis)

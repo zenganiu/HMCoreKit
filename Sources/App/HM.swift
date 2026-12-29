@@ -2,26 +2,28 @@
 //  HM.swift
 //  HMCoreKit
 //
+//  全局入口：日志、顶层控制器、延迟执行与屏幕尺寸常量
 //  Created by huimin on 2019/10/12.
 //  Copyright © 2019 huimin. All rights reserved.
 //
 
 import UIKit
 
-/// 全局变量使用前缀
+/// HMCoreKit 全局入口，统一使用 `HM` 前缀访问全局函数与常量
 public enum HM {
-    // MARK: - 始终输出日志，true始终输出
-
-    /// 始终输出日志，true始终输出
+    /// 是否始终输出日志；为 `false` 时仅 Debug 包输出（见 ``logger(file:function:line:title:content:)``）
     public static var isAlwaysLogger: Bool = false
 }
 
-// MARK: - 全局函数
-
 public extension HM {
-    // MARK: - 查找当前显示的控制器
+    // MARK: - 顶层控制器
 
-    /// 查找当前显示的控制器
+    /// 查找当前正在显示的最顶层控制器
+    ///
+    /// 从 keyWindow 的根控制器出发，依次向下查找 `presentedViewController`、
+    /// 导航栈顶控制器、TabBar 选中控制器
+    ///
+    /// - Returns: 顶层控制器；没有 keyWindow 或根控制器时返回 `nil`
     static func topVC() -> UIViewController? {
         // 获取根视图控制器
         guard let window = HMApp.keywindow(), let rootVC = window.rootViewController else {
@@ -43,10 +45,9 @@ public extension HM {
         return topVC
     }
 
-    // MARK: - 获取类名字符串
+    // MARK: - 类名
 
-    /// 获取类名字符串,失败返回空字符
-    /// - Parameter class: 类
+    /// 获取类名字符串（不含模块名前缀），失败返回空字符串
     static func className(_ aClass: AnyClass) -> String {
         guard let name = NSStringFromClass(aClass).components(separatedBy: ".").last else {
             return ""
@@ -54,16 +55,18 @@ public extension HM {
         return name
     }
 
-    // MARK: - 日志打印
+    // MARK: - 日志
 
-    /// 日志打印
+    /// 打印日志（含时间、文件、函数、行号），并返回日志字符串
+    ///
+    /// - Note: Debug 包始终输出；Release 包仅在 ``isAlwaysLogger`` 为 `true` 时输出
     /// - Parameters:
-    ///   - file: 文件名
-    ///   - function: 调用函数
-    ///   - line: 所在行
-    ///   - title: 标题
-    ///   - content: 打印内容
-    /// - Returns: 日志字符串
+    ///   - file: 文件名，默认 `#file`
+    ///   - function: 调用函数，默认 `#function`
+    ///   - line: 所在行，默认 `#line`
+    ///   - title: 日志标题，默认 `"内容"`
+    ///   - content: 打印内容，支持多个任意类型参数
+    /// - Returns: 完整日志字符串（无论是否实际输出）
     @discardableResult
     static func logger(file: String = #file,
                        function: String = #function,
@@ -82,19 +85,22 @@ public extension HM {
         return logStr
     }
 
-    // MARK: - 主线程异步延迟操作
+    // MARK: - 延迟执行
 
-    /// 主线程异步延迟操作
-    /// - Parameter second: 延迟时间(秒)，负数会立刻执行
-    /// - Parameter closure: 回调闭包
+    /// 在主线程异步延迟执行闭包
+    ///
+    /// - Parameters:
+    ///   - second: 延迟秒数，负数会立刻执行
+    ///   - closure: 待执行闭包
     static func dispatchDelay(_ second: Double, closure: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + second, execute: closure)
     }
 
     // MARK: - 地址打印
 
-    /// 打印对象的内存地址
-    /// - Parameter values: 对象数组
+    /// 打印对象的内存地址（调试用）
+    ///
+    /// - Parameter values: 对象列表
     static func printAddress(values: AnyObject...) {
         var arr: [UnsafeMutableRawPointer] = []
         for value in values {
@@ -104,8 +110,9 @@ public extension HM {
         HM.logger(title: "对象地址", content: arr)
     }
 
-    /// 打印普通变量地址
-    /// - Parameter rows: 变量数组
+    /// 打印普通变量的内存地址（调试用）
+    ///
+    /// - Parameter rows: 变量指针列表（如 `withUnsafePointer(to:)` 获取）
     static func printAddress(rows: UnsafeRawPointer...) {
         var arr: [String] = []
         for row in rows {
@@ -116,54 +123,40 @@ public extension HM {
     }
 }
 
-// MARK: - 屏幕尺寸
-
 public extension HM {
-    // MARK: - 屏幕宽度
+    // MARK: - 屏幕与布局常量
 
-    /// 屏幕宽度
+    /// 屏幕宽度（当前方向下，等价于 `UIScreen.main.bounds.width`）
     static var width: CGFloat {
         return UIScreen.main.bounds.size.width
     }
 
-    // MARK: - 屏幕高度
-
-    /// 屏幕高度
+    /// 屏幕高度（当前方向下，等价于 `UIScreen.main.bounds.height`）
     static var height: CGFloat {
         return UIScreen.main.bounds.size.height
     }
 
-    // MARK: - 屏幕方向
-
-    /// 屏幕方向
+    /// 当前屏幕方向，取不到时默认为竖屏
     static var screenOrientation: UIInterfaceOrientation {
         return HMApp.screenOrientation
     }
 
-    // MARK: - 导航栏高度
-
-    /// 导航栏高度
+    /// 导航栏总高度（状态栏高度 + 44）
     static var navBarH: CGFloat {
         return HMApp.screenStatusBarHeight + 44
     }
 
-    // MARK: - 状态栏高度
-
-    /// 状态栏高度
+    /// 状态栏高度，无前台场景时为 0
     static var statusBarH: CGFloat {
         return HMApp.screenStatusBarHeight
     }
 
-    // MARK: - tabbar高度
-
-    /// TabBar总高度（标准49 + 底部安全区）
+    /// TabBar 总高度（标准 49 + 底部安全区）
     static var tabBarH: CGFloat {
         49 + HMApp.safeAreaBottom
     }
 
-    // MARK: - 屏幕底部安全高度
-
-    /// 屏幕底部安全高度
+    /// 底部安全区高度（Home Indicator 区域），无前台场景时为 0
     static var bottomH: CGFloat {
         return HMApp.safeAreaBottom
     }

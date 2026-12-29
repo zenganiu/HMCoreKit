@@ -1,7 +1,8 @@
 //
-//  Ex_UIColor.swift
+//  UIColor.swift
 //  HMCoreKit
 //
+//  UIColor 扩展：随机色、纯色图片、Hex 转换与初始化
 //  Created by huimin on 2019/9/24.
 //  Copyright © 2019 huimin. All rights reserved.
 //
@@ -9,9 +10,9 @@
 import UIKit
 
 public extension UIColor {
-    // MARK: - 随机生成一种颜色
+    // MARK: - 随机色
 
-    /// 随机生成一种颜色
+    /// 生成随机颜色（RGB 各通道随机，alpha 固定为 1）
     static func hm_random() -> UIColor {
         return UIColor(red: CGFloat(arc4random_uniform(256)) / 255.0,
                        green: CGFloat(arc4random_uniform(256)) / 255.0,
@@ -19,9 +20,11 @@ public extension UIColor {
                        alpha: 1.0)
     }
 
-    // MARK: - 将颜色转换成图片
+    // MARK: - 转换
 
-    /// 将颜色转换成图片
+    /// 将颜色渲染为 1×1 的纯色图片
+    ///
+    /// - Returns: 纯色图片；图形上下文创建失败时返回 `nil`
     func hm_toImage() -> UIImage? {
         let rect = CGRect(x: 0, y: 0, width: 1, height: 1)
         UIGraphicsBeginImageContext(rect.size)
@@ -33,9 +36,9 @@ public extension UIColor {
         return image
     }
 
-    // MARK: - 获取颜色的hex
-
-    /// 获取颜色的hex（不含 alpha）
+    /// 转换为 Hex 字符串（不含 alpha），例如 `"#ff8800"`
+    ///
+    /// - Note: 通道值四舍五入而非截断；灰度色自动扩展为 RGB；无法转换的色彩空间（如图案色）回退为 `"#ffffff"`
     func hm_toHexStr() -> String {
         guard let components = self.cgColor.components, !components.isEmpty else {
             return "#ffffff"
@@ -72,30 +75,27 @@ public extension UIColor {
     }
 }
 
-// MARK: - 初始化方法
-
 public extension UIColor {
-    /// 初始化 RGB(0~255)
+    // MARK: - 初始化
+
+    /// 以 0～255 的 RGB 分量创建颜色
+    ///
     /// - Parameters:
-    ///   - r: R 0~255
-    ///   - g: G 0~255
-    ///   - b: B 0~255
-    ///   - a: A 透明度
+    ///   - r: 红色分量（0～255）
+    ///   - g: 绿色分量（0～255）
+    ///   - b: 蓝色分量（0～255）
+    ///   - a: 透明度（0～1）
     convenience init(r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
         self.init(red: r / 255.0, green: g / 255.0, blue: b / 255.0, alpha: a)
     }
 
-    /// hex初始化
-    /// - Parameter hex: 颜色hex   #FFFFFF
+    /// 以十六进制字符串创建颜色（已废弃，请使用 ``init(hexStr:)``）
     @available(*, deprecated, renamed: "init(hexStr:)", message: "请使用 init(hexStr:)，支持 fff/ffffff/ffffffff，可带 # 前缀")
     convenience init(hex: String) {
         self.init(hexStr: hex)
     }
 
-    /// 初始化 RGB十六进制字符串
-    /// - Parameters:
-    ///   - hex: 颜色hex   #FFFFFF
-    ///   - alpha: 透明度 0~1
+    /// 以十六进制字符串和指定透明度创建颜色（已废弃，请使用 ``init(hexStr:)``）
     @available(*, deprecated, message: "请使用 init(hexStr:)，支持 fff/ffffff/ffffffff，可带 # 前缀；8位十六进制末两位即透明度")
     convenience init(hex: String, alpha: CGFloat) {
         var hexWithoutSymbol = hex
@@ -127,15 +127,14 @@ public extension UIColor {
             alpha: alpha)
     }
 
-    /// 十六进制字符串初始化
+    /// 以十六进制字符串创建颜色
     ///
     /// 支持以下格式，`#` 前缀可有可无，忽略首尾空白：
-    /// - 3位 RGB：`fff`、`#f0a`（每位重复扩展，如 f -> ff）
-    /// - 6位 RRGGBB：`ffffff`、`#FF00AA`
-    /// - 8位 RRGGBBAA：`ffffffff`、`#FF00AA80`（末两位为透明度）
+    /// - 3 位 RGB：`fff`、`#f0a`（每位重复扩展，如 f → ff）
+    /// - 6 位 RRGGBB：`ffffff`、`#FF00AA`
+    /// - 8 位 RRGGBBAA：`ffffffff`、`#FF00AA80`（末两位为透明度）
     ///
-    /// 非法输入（含非十六进制字符、长度不是3/6/8位）回退为白色
-    /// - Parameter hexStr: 十六进制颜色字符串
+    /// - Parameter hexStr: 十六进制颜色字符串；非法输入（含非十六进制字符、长度不是 3/6/8 位）回退为白色
     convenience init(hexStr: String) {
         let trimmed = hexStr.trimmingCharacters(in: .whitespacesAndNewlines)
         let hex = trimmed.hasPrefix("#") ? String(trimmed.dropFirst()) : trimmed

@@ -1,7 +1,8 @@
 //
-//  Ex_Button.swift
+//  UIButton.swift
 //  HMCoreKit
 //
+//  UIButton 扩展：短信倒计时、闭包点击事件与各状态样式快捷读写
 //  Created by huimin on 2019/9/20.
 //  Copyright © 2019 huimin. All rights reserved.
 //
@@ -14,13 +15,13 @@ private enum HMButtonAssociatedKeys {
     static var targetClosureKey: UInt8 = 0
 }
 
-// MARK: - 倒计时器
-
 public extension UIButton {
-    // MARK: - 取消按钮倒计时
+    // MARK: - 短信倒计时
 
-    /// 取消按钮倒计时
-    /// - Parameter backgroundColor: 按钮背景颜色
+    /// 取消倒计时并恢复按钮可点击状态
+    ///
+    /// - Note: 非主线程调用时会自动切到主线程执行
+    /// - Parameter backgroundColor: 恢复后的按钮背景色
     func hm_cancelTimer(backgroundColor: UIColor) {
         let cancel = { [weak self] in
             guard let self = self else { return }
@@ -46,13 +47,16 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 开启倒计时
-
-    /// 开启倒计时（重复调用会先取消上一次倒计时）
+    /// 开启短信验证码倒计时（禁用态标题为"重新获取n"，逐秒递减）
+    ///
+    /// - Note:
+    ///   - 重复调用会先取消上一次倒计时，不会并发多个定时器；
+    ///   - 倒计时结束自动恢复可点击状态与原有背景色；
+    ///   - 非主线程调用时会自动切到主线程执行。
     /// - Parameters:
-    ///   - duration: 时间(秒)
-    ///   - disableBackGroudColor: 按钮不可点击时背景颜色
-    ///   - disableTitleColor: 按钮不可点击时文本颜色
+    ///   - duration: 倒计时总秒数；小于等于 0 时只恢复可点击状态
+    ///   - disableBackGroudColor: 倒计时期间的背景色，默认灰色
+    ///   - disableTitleColor: 倒计时期间的标题颜色，默认白色
     func hm_startSMSWithDuration(duration: Int,
                                  disableBackGroudColor: UIColor = .gray,
                                  disableTitleColor: UIColor = .white) {
@@ -107,9 +111,10 @@ public extension UIButton {
     }
 }
 
-// MARK: - 点击事件闭包
-
 public extension UIButton {
+    // MARK: - 闭包点击事件
+
+    /// 点击事件回调闭包
     typealias UIButtonTargetClosure = () -> Void
 
     private class ClosureWrapper: NSObject {
@@ -133,7 +138,9 @@ public extension UIButton {
         }
     }
 
-    /// 按钮点击事件（多次调用只保留最后一次回调，不会重复触发）
+    /// 以闭包形式设置 `.touchUpInside` 点击事件
+    ///
+    /// - Note: 多次调用只保留最后一次回调，不会重复触发；闭包内引用按钮/控制器时请使用 `[weak self]` 避免循环引用
     /// - Parameter action: 点击事件回调闭包
     func hm_target(_ action: @escaping UIButtonTargetClosure) {
         targetClosure = action
@@ -148,14 +155,14 @@ public extension UIButton {
     }
 }
 
-// MARK: - 属性
-
 public extension UIButton {
-    // MARK: - 设置背景色
+    // MARK: - 背景色
 
-    /// 设置背景色
-    /// - Parameter color: 颜色
-    /// - Parameter forState: 状态
+    /// 以 1×1 纯色图片作为指定状态的背景（等效于纯色背景图）
+    ///
+    /// - Parameters:
+    ///   - color: 背景色
+    ///   - forState: 生效的按钮状态
     func hm_setBackgroundColor(_ color: UIColor, forState: UIControl.State) {
         UIGraphicsBeginImageContext(CGSize(width: 1, height: 1))
         UIGraphicsGetCurrentContext()?.setFillColor(color.cgColor)
@@ -165,9 +172,9 @@ public extension UIButton {
         setBackgroundImage(colorImage, for: forState)
     }
 
-    // MARK: - 设置/获取按钮不可用图片
+    // MARK: - 各状态图片（可读写）
 
-    /// 设置/获取按钮不可用图片
+    /// 禁用状态的图片
     var hm_imageForDisabled: UIImage? {
         get {
             return image(for: .disabled)
@@ -177,9 +184,7 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮高亮图片
-
-    /// 设置/获取按钮高亮图片
+    /// 高亮状态的图片
     var hm_imageForHighlighted: UIImage? {
         get {
             return image(for: .highlighted)
@@ -189,9 +194,7 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮正常图片
-
-    /// 设置/获取按钮正常图片
+    /// 正常状态的图片
     var hm_imageForNormal: UIImage? {
         get {
             return image(for: .normal)
@@ -201,9 +204,7 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮选择图片
-
-    /// 设置/获取按钮选择图片
+    /// 选中状态的图片
     var hm_imageForSelected: UIImage? {
         get {
             return image(for: .selected)
@@ -213,9 +214,9 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮不可用标题
+    // MARK: - 各状态标题颜色（可读写）
 
-    /// 设置/获取按钮不可用标题
+    /// 禁用状态的标题颜色
     var hm_titleColorForDisabled: UIColor? {
         get {
             return titleColor(for: .disabled)
@@ -225,9 +226,7 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮高亮标题
-
-    /// 设置/获取按钮高亮标题
+    /// 高亮状态的标题颜色
     var hm_titleColorForHighlighted: UIColor? {
         get {
             return titleColor(for: .highlighted)
@@ -237,9 +236,7 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮正常标题
-
-    /// 设置/获取按钮正常标题
+    /// 正常状态的标题颜色
     var hm_titleColorForNormal: UIColor? {
         get {
             return titleColor(for: .normal)
@@ -249,9 +246,7 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮标题选择颜色
-
-    /// 设置/获取按钮标题选择颜色
+    /// 选中状态的标题颜色
     var hm_titleColorForSelected: UIColor? {
         get {
             return titleColor(for: .selected)
@@ -261,9 +256,9 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮不可用时标题
+    // MARK: - 各状态标题（可读写）
 
-    /// 设置/获取按钮不可用时标题
+    /// 禁用状态的标题
     var hm_titleForDisabled: String? {
         get {
             return title(for: .disabled)
@@ -273,9 +268,7 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮高亮时标题
-
-    /// 设置/获取按钮高亮时标题
+    /// 高亮状态的标题
     var hm_titleForHighlighted: String? {
         get {
             return title(for: .highlighted)
@@ -285,9 +278,7 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮通用时标题
-
-    /// 设置/获取按钮通用时标题
+    /// 正常状态的标题
     var hm_titleForNormal: String? {
         get {
             return title(for: .normal)
@@ -297,9 +288,7 @@ public extension UIButton {
         }
     }
 
-    // MARK: - 设置/获取按钮选中时标题
-
-    /// 设置/获取按钮选中时标题
+    /// 选中状态的标题
     var hm_titleForSelected: String? {
         get {
             return title(for: .selected)

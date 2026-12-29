@@ -1,7 +1,8 @@
 //
-//  Ex_String.swift
+//  String.swift
 //  HMCoreKit
 //
+//  String 扩展：编解码、类型转换、正则、校验与尺寸计算
 //  Created by huimin on 2019/9/24.
 //  Copyright © 2019 huimin. All rights reserved.
 //
@@ -9,31 +10,32 @@ import CommonCrypto
 import Foundation
 import UIKit
 
-
-// MARK: - 属性
-
 public extension String {
-    // MARK: - base64解密
+    // MARK: - Base64
 
-    /// base64解密
+    /// Base64 解码
+    ///
+    /// - Returns: 解码后的 UTF-8 字符串；不是合法 Base64 或内容不是 UTF-8 时返回 `nil`
     var hm_base64Decoded: String? {
         // https://github.com/Reza-Rg/Base64-Swift-Extension/blob/master/Base64.swift
         guard let decodedData = Data(base64Encoded: self) else { return nil }
         return String(data: decodedData, encoding: .utf8)
     }
 
-    // MARK: - base64加密
-
-    /// base64加密
+    /// Base64 编码（按 UTF-8 字节编码）
     var hm_base64Encoded: String? {
         // https://github.com/Reza-Rg/Base64-Swift-Extension/blob/master/Base64.swift
         let plainData = self.data(using: .utf8)
         return plainData?.base64EncodedString()
     }
 
-    // MARK: - 内容转换为驼峰
+    // MARK: - 格式转换
 
-    /// 内容转换为驼峰
+    /// 转换为小驼峰格式（首字母小写，空格分词的后续单词首字母大写）
+    ///
+    /// ```swift
+    /// "hello world".hm_camelCased // "helloWorld"
+    /// ```
     var hm_camelCased: String {
         guard !self.isEmpty else { return self }
         let source = self.lowercased()
@@ -48,159 +50,26 @@ public extension String {
         return first + rest
     }
 
-    // MARK: - 是否有效的URL
-
-    /// 是否有效的URL
-    var hm_isValidUrl: Bool {
-        return URL(string: self) != nil
-    }
-
-    // MARK: - 是否是有效的https
-
-    /// 是否是有效的https
-    var hm_isValidHttpsUrl: Bool {
-        guard let url = URL(string: self) else { return false }
-        return url.scheme == "https"
-    }
-
-    // MARK: - 是否是有效的http
-
-    /// 是否是有效的http
-    var hm_isValidHttpUrl: Bool {
-        guard let url = URL(string: self) else { return false }
-        return url.scheme == "http"
-    }
-
-    // MARK: - 是否是有效的文件路径
-
-    /// 是否是有效的文件路径
-    var hm_isValidFileUrl: Bool {
-        return URL(string: self)?.isFileURL ?? false
-    }
-
-    // MARK: - 移除所有的空格和换行符
-
-    /// 移除所有的空格和换行符
+    /// 移除所有空格和换行符
     var hm_withoutSpacesAndNewLines: String {
         return self.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "\n", with: "")
     }
 
-    // MARK: - 字符串长度
-
-    /// 字符串长度
+    /// 字符串长度（UTF-16 单元数，等价于 `NSString.length`；emoji 等多单元字符会按多个计数）
     var hm_length: Int {
         let str = self as NSString
         return str.length
     }
 
-    // MARK: - 转换为URL
+    /// 转换为 NSString
+    var hm_nsString: NSString { return self as NSString }
 
-    /// 转换为URL
-    var hm_url: URL? {
-        return URL(string: self)
+    /// 转换为 NSAttributedString（无附加属性）
+    var hm_attributedString: NSAttributedString {
+        return NSAttributedString(string: self)
     }
 
-    // MARK: - 是否是数字
-
-    /// 是否是数字
-    var hm_isNumber: Bool {
-        return NumberFormatter().number(from: self) != nil ? true : false
-    }
-
-    // MARK: - 转换为整型
-
-    /// 转换为整型
-    var hm_int: Int? {
-        if let num = NumberFormatter().number(from: self) {
-            return num.intValue
-        } else {
-            return nil
-        }
-    }
-
-    /// 转换为整型, 默认为0
-    var hm_intValue: Int {
-        hm_int ?? 0
-    }
-
-    // MARK: - 转换为浮点数
-
-    /// 转换为浮点数
-    var hm_float: Float? {
-        if let num = NumberFormatter().number(from: self) {
-            return num.floatValue
-        } else {
-            return nil
-        }
-    }
-
-    var hm_floatValue: Float {
-        return hm_float ?? 0
-    }
-
-    // MARK: - 转换为双精度浮点数
-
-    /// 转换为双精度浮点数
-    var hm_double: Double? {
-        if let num = NumberFormatter().number(from: self) {
-            return num.doubleValue
-        } else {
-            return nil
-        }
-    }
-
-    var hm_doubleValue: Double {
-        return hm_double ?? 0
-    }
-
-    // MARK: - 转换为无符号64位整数
-
-    /// 转换为无符号64位整数
-    var hm_uInt64: UInt64? {
-        if let num = NumberFormatter().number(from: self) {
-            return num.uint64Value
-        } else {
-            return nil
-        }
-    }
-
-    var hm_uInt64Value: UInt64 {
-        return hm_uInt64 ?? 0
-    }
-
-    // MARK: - 转为Bool
-
-    /// 转为Bool
-    var hm_bool: Bool? {
-        let trimmedString = self.lowercased()
-        if trimmedString == "true" || trimmedString == "false" {
-            return (trimmedString as NSString).boolValue
-        }
-        return nil
-    }
-
-    var hm_boolValue: Bool {
-        return hm_bool ?? false
-    }
-
-    // MARK: - 16进制转10进制
-
-    /// 16进制转10进制
-    var hm_hexToInt: Int {
-        let str = self.uppercased()
-        var sum = 0
-        for i in str.utf8 {
-            sum = sum * 16 + Int(i) - 48 // 0-9从48开始
-            if i >= 65 {
-                sum -= 7 // A-Z 从65开始
-            }
-        }
-        return sum
-    }
-
-    // MARK: - 汉字转拼音
-
-    /// 汉字转拼音
+    /// 汉字转拼音（无声调、无空格）
     var hm_toPinYin: String {
         let mStr = NSMutableString(string: self)
         CFStringTransform(mStr, nil, kCFStringTransformToLatin, false)
@@ -209,21 +78,45 @@ public extension String {
         return str
     }
 
-    // MARK: - 转换为NSString
+    // MARK: - URL
 
-    /// 转换为NSString
-    var hm_nsString: NSString { return self as NSString }
+    /// 是否能被 `URL(string:)` 解析
+    ///
+    /// - Note: 仅判断系统解析是否成功，不代表一定是合法的网络地址；不同系统版本的解析规则有差异
+    var hm_isValidUrl: Bool {
+        return URL(string: self) != nil
+    }
 
-    // MARK: - URL解码
+    /// 是否是 https 链接（scheme 为 `https`）
+    var hm_isValidHttpsUrl: Bool {
+        guard let url = URL(string: self) else { return false }
+        return url.scheme == "https"
+    }
 
-    /// URL解码
+    /// 是否是 http 链接（scheme 为 `http`）
+    var hm_isValidHttpUrl: Bool {
+        guard let url = URL(string: self) else { return false }
+        return url.scheme == "http"
+    }
+
+    /// 是否是文件路径 URL（`isFileURL`）
+    var hm_isValidFileUrl: Bool {
+        return URL(string: self)?.isFileURL ?? false
+    }
+
+    /// 转换为 URL，无法解析时返回 `nil`
+    var hm_url: URL? {
+        return URL(string: self)
+    }
+
+    /// URL 百分号解码，解码失败时返回原字符串
     var hm_urlDecoded: String {
         return self.removingPercentEncoding ?? self
     }
 
-    // MARK: - URL编码
-
-    /// URL编码（适用于 query 参数值：& = + ? 等保留字符也会被编码；编码失败时返回原字符串）
+    /// URL 百分号编码，适用于 query 参数值
+    ///
+    /// - Note: `&`、`=`、`+`、`?` 等保留字符也会被编码，避免破坏 query 结构；编码失败时返回原字符串
     var hm_urlEncoded: String {
         // .urlHostAllowed 不会编码 &、=、+，直接用于 query 值会破坏参数结构
         var allowed = CharacterSet.urlQueryAllowed
@@ -231,32 +124,9 @@ public extension String {
         return self.addingPercentEncoding(withAllowedCharacters: allowed) ?? self
     }
 
-    // MARK: - 转换为NSAttributedString
-
-    /// 转换为NSAttributedString
-    var hm_attributedString: NSAttributedString {
-        return NSAttributedString(string: self)
-    }
-
-    /// 是否是手机号码
-    var hm_isMobilePhone: Bool {
-        let pattern = "^1[3456789]\\d{9}$"
-        return hm_regex(pattern: pattern)
-    }
-
-    /// 是否是邮箱号码
-    var hm_isEmail: Bool {
-        let pattern = "^[a-zA-Z0-9_-]+@[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+)+$"
-        return hm_regex(pattern: pattern)
-    }
-
-    /// 是否是链接
-    var hm_isLink: Bool {
-        let pattern = "^((http[s]{0,1}|ftp)://[a-zA-Z0-9\\.\\-]+\\.([a-zA-Z]{2,4})(:\\d+)?(/[a-zA-Z0-9\\.\\-~!@#$%^&*+?:_/=<>]*)?)|(www.[a-zA-Z0-9\\.\\-]+\\.([a-zA-Z]{2,4})(:\\d+)?(/[a-zA-Z0-9\\.\\-~!@#$%^&*+?:_/=<>]*)?)"
-        return hm_regex(pattern: pattern)
-    }
-    
-    /// URL参数转化成字典（如 "a=1&b=%E4%B8%AD"，自动百分号解码）
+    /// 将 URL query 字符串解析为字典（如 `"a=1&b=%E4%B8%AD"`，自动百分号解码）
+    ///
+    /// - Returns: 参数字典；解析失败时返回 `nil`，相同 key 后面的值覆盖前面的值
     var hm_queryParameters: [String: String]? {
         var components = URLComponents()
         // 按百分号编码的query解析，由queryItems负责解码；
@@ -273,18 +143,132 @@ public extension String {
 
         return parameters
     }
-    
+
+    // MARK: - 数值转换
+
+    /// 是否能被 `NumberFormatter` 解析为数字
+    var hm_isNumber: Bool {
+        return NumberFormatter().number(from: self) != nil ? true : false
+    }
+
+    /// 转换为 Int，无法解析时返回 `nil`
+    var hm_int: Int? {
+        if let num = NumberFormatter().number(from: self) {
+            return num.intValue
+        } else {
+            return nil
+        }
+    }
+
+    /// 转换为 Int，无法解析时返回 0
+    var hm_intValue: Int {
+        hm_int ?? 0
+    }
+
+    /// 转换为 Float，无法解析时返回 `nil`
+    var hm_float: Float? {
+        if let num = NumberFormatter().number(from: self) {
+            return num.floatValue
+        } else {
+            return nil
+        }
+    }
+
+    /// 转换为 Float，无法解析时返回 0
+    var hm_floatValue: Float {
+        return hm_float ?? 0
+    }
+
+    /// 转换为 Double，无法解析时返回 `nil`
+    var hm_double: Double? {
+        if let num = NumberFormatter().number(from: self) {
+            return num.doubleValue
+        } else {
+            return nil
+        }
+    }
+
+    /// 转换为 Double，无法解析时返回 0
+    var hm_doubleValue: Double {
+        return hm_double ?? 0
+    }
+
+    /// 转换为 UInt64，无法解析时返回 `nil`
+    var hm_uInt64: UInt64? {
+        if let num = NumberFormatter().number(from: self) {
+            return num.uint64Value
+        } else {
+            return nil
+        }
+    }
+
+    /// 转换为 UInt64，无法解析时返回 0
+    var hm_uInt64Value: UInt64 {
+        return hm_uInt64 ?? 0
+    }
+
+    // MARK: - Bool 转换
+
+    /// 转换为 Bool，仅识别 `"true"` / `"false"`（不区分大小写），其他内容返回 `nil`
+    var hm_bool: Bool? {
+        let trimmedString = self.lowercased()
+        if trimmedString == "true" || trimmedString == "false" {
+            return (trimmedString as NSString).boolValue
+        }
+        return nil
+    }
+
+    /// 转换为 Bool，无法识别时返回 `false`
+    var hm_boolValue: Bool {
+        return hm_bool ?? false
+    }
+
+    // MARK: - 进制转换
+
+    /// 十六进制字符串转十进制整数
+    ///
+    /// - Important: 仅接受 `[0-9A-Fa-f]` 字符，包含其他字符时结果无意义，调用前请自行校验
+    var hm_hexToInt: Int {
+        let str = self.uppercased()
+        var sum = 0
+        for i in str.utf8 {
+            sum = sum * 16 + Int(i) - 48 // 0-9从48开始
+            if i >= 65 {
+                sum -= 7 // A-Z 从65开始
+            }
+        }
+        return sum
+    }
+
+    // MARK: - 格式校验
+
+    /// 是否是中国大陆手机号（`1` 开头，第二位 3～9，共 11 位）
+    var hm_isMobilePhone: Bool {
+        let pattern = "^1[3456789]\\d{9}$"
+        return hm_regex(pattern: pattern)
+    }
+
+    /// 是否是常见格式的邮箱地址
+    var hm_isEmail: Bool {
+        let pattern = "^[a-zA-Z0-9_-]+@[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+)+$"
+        return hm_regex(pattern: pattern)
+    }
+
+    /// 是否是常见格式的链接（http/https/ftp 或 www 开头）
+    var hm_isLink: Bool {
+        let pattern = "^((http[s]{0,1}|ftp)://[a-zA-Z0-9\\.\\-]+\\.([a-zA-Z]{2,4})(:\\d+)?(/[a-zA-Z0-9\\.\\-~!@#$%^&*+?:_/=<>]*)?)|(www.[a-zA-Z0-9\\.\\-]+\\.([a-zA-Z]{2,4})(:\\d+)?(/[a-zA-Z0-9\\.\\-~!@#$%^&*+?:_/=<>]*)?)"
+        return hm_regex(pattern: pattern)
+    }
 }
 
-// MARK: - 方法
-
 public extension String {
-    // MARK: - 根据开始位置和长度截取字符串
+    // MARK: - 截取
 
-    /// 根据开始位置和长度截取字符串
+    /// 按起始位置和长度截取字符串（按 Character 计数，emoji 不会被截断）
+    ///
     /// - Parameters:
-    ///   - start: 开始位置
-    ///   - length: 长度
+    ///   - start: 起始位置；为负或超出末尾时返回原字符串
+    ///   - length: 截取长度，默认 -1 表示截到末尾；超出末尾时截到末尾
     /// - Returns: 截取的字符串
     func hm_subString(start: Int, length: Int = -1) -> String {
         let len = length
@@ -308,19 +292,20 @@ public extension String {
         return String(self[range])
     }
 
-    // MARK: - 字符串时间转换成Date 默认yyyy-MM-dd HH:mm:ss
+    // MARK: - 日期与加密
 
-    /// 字符串时间转换成Date 默认yyyy-MM-dd HH:mm:ss
-    /// - Parameter format: 格式化样式  默认yyyy-MM-dd HH:mm:ss
-    /// - Returns: Date
+    /// 按指定格式转换为 Date
+    ///
+    /// - Parameter format: 日期格式，默认 `"yyyy-MM-dd HH:mm:ss"`；日历年用 `yyyy` 而非 `YYYY`
+    /// - Returns: 解析出的日期；格式不匹配时返回 `nil`
     func hm_toDate(format: String = "yyyy-MM-dd HH:mm:ss") -> Date? {
         return HMDateFormatterPool.formatter(format: format).date(from: self)
     }
 
-    // MARK: - md5加密
-
-    /// md5加密
-    /// - Parameter digit: 字符位数；32为完整MD5（默认），16取32位结果的中间16位（第8~24位）
+    /// MD5 摘要（小写十六进制）
+    ///
+    /// - Parameter digit: 结果位数；32 为完整 MD5（默认），16 取 32 位结果的中间 16 位（第 8～24 位）
+    /// - Returns: MD5 字符串
     func hm_md5(digit: Int = 32) -> String {
         let data = Data(self.utf8)
         var digest = [UInt8](repeating: 0, count: Int(CC_MD5_DIGEST_LENGTH))
@@ -334,10 +319,12 @@ public extension String {
         return full
     }
 
-    // MARK: - 正则查找符合的子串，并返回所有符合的子串数组
+    // MARK: - 正则
 
-    /// 正则查找符合的子串，并返回所有符合的子串数组
-    /// - Parameter regex: 正则表达式
+    /// 正则查找所有匹配的子串
+    ///
+    /// - Parameter regex: 正则表达式；非法正则返回空数组
+    /// - Returns: 匹配的子串数组（NSRange 已正确转换为 String.Index，emoji 不会截乱）
     func hm_findForRegexInText(_ regex: String) -> [String] {
         let regular = try? NSRegularExpression(pattern: regex, options: [])
         let results = regular?.matches(in: self, options: [], range: NSRange(location: 0, length: self.utf16.count)) ?? []
@@ -348,22 +335,22 @@ public extension String {
         }
     }
 
-    // MARK: - 正则查找符合的子串，并返回所有符合的子串位置
-
-    /// 正则查找符合的子串，并返回所有符合的子串位置
-    /// - Parameter regex: 正则表达式
+    /// 正则查找所有匹配的位置
+    ///
+    /// - Parameter regex: 正则表达式；非法正则返回空数组
+    /// - Returns: 匹配位置的 NSRange 数组（UTF-16 偏移，可直接用于 NSAttributedString）
     func hm_findForRegexInRange(_ regex: String) -> [NSRange] {
         let regular = try? NSRegularExpression(pattern: regex, options: [])
         let results = regular?.matches(in: self, options: [], range: NSRange(location: 0, length: self.utf16.count)) ?? []
         return results.map { $0.range }
     }
 
-    // MARK: - 正则是否匹配
-
-    /// 正则是否匹配
+    /// 是否存在正则匹配
+    ///
     /// - Parameters:
-    ///   - pattern: 正则表达式
-    ///   - options: 匹配选项；默认忽略大小写（保持旧行为），需要大小写敏感时传[]
+    ///   - pattern: 正则表达式；非法正则返回 `false`
+    ///   - options: 匹配选项，默认忽略大小写（保持旧行为），需要大小写敏感时传 `[]`
+    /// - Returns: 是否有匹配
     func hm_regex(pattern: String, options: NSRegularExpression.Options = .caseInsensitive) -> Bool {
         do {
             let regex = try NSRegularExpression(pattern: pattern, options: options)
@@ -374,8 +361,13 @@ public extension String {
         }
     }
 
-    // MARK: - 正则替换
-
+    /// 正则替换所有匹配内容
+    ///
+    /// - Parameters:
+    ///   - pattern: 正则表达式；非法正则返回原字符串
+    ///   - with: 替换模板，支持 `$1` 等捕获组引用
+    ///   - options: 匹配选项，默认无
+    /// - Returns: 替换后的字符串
     func hm_findForRegexAndReplace(pattern: String, with: String, options: NSRegularExpression.Options = []) -> String {
         do {
             let regular = try NSRegularExpression(pattern: pattern, options: options)
@@ -386,9 +378,12 @@ public extension String {
         }
     }
 
-    // MARK: - 从bundle中获取图片;默认nil,从主工程中获取
+    // MARK: - 图片
 
-    /// 从bundle中获取图片
+    /// 按字符串作为图片名，从 bundle 中加载图片
+    ///
+    /// - Parameter aclass: 用于定位 bundle 的类，默认 `nil` 表示主工程 bundle
+    /// - Returns: 图片；不存在时返回 `nil`
     func hm_toImageFromBundle(aclass: AnyClass.Type? = nil) -> UIImage? {
         var bundle = Bundle.main
         if let cla = aclass {
@@ -397,36 +392,48 @@ public extension String {
         return UIImage(named: self, in: bundle, compatibleWith: nil)
     }
 
-    // MARK: - 指定宽度,获取高度
+    // MARK: - 尺寸计算
 
-    /// 指定宽度,获取高度
+    /// 计算限制最大宽度时文本的高度
+    ///
+    /// - Parameters:
+    ///   - maxWidth: 最大宽度
+    ///   - attributes: 文本属性（字体等）
+    /// - Returns: 文本高度（未取整）
     func hm_height(maxWidth: CGFloat, attributes: [NSAttributedString.Key: Any]) -> CGFloat {
         let str = self as NSString
         let size = str.boundingRect(with: .init(width: maxWidth, height: .greatestFiniteMagnitude), options: .usesLineFragmentOrigin, attributes: attributes, context: nil)
         return size.height
     }
 
-    /// 获取字符串所在的高度
+    /// 计算指定字体下、限制最大宽度时文本的高度
+    ///
     /// - Parameters:
-    ///   - maxWidth: 限定的宽度
+    ///   - maxWidth: 最大宽度
     ///   - font: 字体
+    /// - Returns: 文本高度（未取整）
     func hm_height(maxWidth: CGFloat, font: UIFont) -> CGFloat {
         return hm_height(maxWidth: maxWidth, attributes: [NSAttributedString.Key.font: font])
     }
 
-    // MARK: - 指定高度,获取宽度
-
-    /// 指定宽度,获取高度
+    /// 计算限制最大高度时文本的宽度
+    ///
+    /// - Parameters:
+    ///   - maxHeight: 最大高度
+    ///   - attributes: 文本属性（字体等）
+    /// - Returns: 文本宽度（未取整）
     func hm_width(maxHeight: CGFloat, attributes: [NSAttributedString.Key: Any]) -> CGFloat {
         let str = self as NSString
         let size = str.boundingRect(with: .init(width: .greatestFiniteMagnitude, height: maxHeight), options: .usesLineFragmentOrigin, attributes: attributes, context: nil)
         return size.width
     }
 
-    /// 获取字符串所在的宽度
+    /// 计算指定字体下、限制最大高度时文本的宽度
+    ///
     /// - Parameters:
-    ///   - maxHeight: 限定的高度
+    ///   - maxHeight: 最大高度
     ///   - font: 字体
+    /// - Returns: 文本宽度（未取整）
     func hm_width(maxHeight: CGFloat, font: UIFont) -> CGFloat {
         return hm_width(maxHeight: maxHeight, attributes: [NSAttributedString.Key.font: font])
     }

@@ -1,35 +1,30 @@
 //
-//  Ex_UIViewSubView.swift
+//  UIViewSubView.swift
 //  HMCoreKit
 //
+//  UIView 扩展：子视图管理、尺寸自适应与居中布局（部分实现参考 EZSwiftExtensions）
 //  Created by huimin on 2019/10/11.
 //  Copyright © 2019 huimin. All rights reserved.
 //
 
 import UIKit
 
-// MARK: - 大小位置变化
-
 public extension UIView {
-    // MARK: - 添加多个子视图，注意顺序
+    // MARK: - 子视图增删
 
-    /// 添加多个子视图，注意顺序
-    /// - Parameter views: 子视图数组
+    /// 按数组顺序添加多个子视图
+    ///
+    /// - Parameter views: 子视图数组，后面的视图会盖在前面的视图之上
     func hm_addSubviews(_ views: [UIView]) {
         views.forEach { [weak self] eachView in
             self?.addSubview(eachView)
         }
     }
 
-    // MARK: - 添加多个子视图，注意顺序
-
-    /// 添加多个子视图，注意顺序
-    /// - Parameter views: 子视图数组
+    /// 按参数顺序添加多个子视图（可变参数版本）
     func hm_addSubviews(_ views: UIView...) {
         hm_addSubviews(views)
     }
-
-    // MARK: - 移除所有子视图
 
     /// 移除所有子视图
     func hm_removeSubviews() {
@@ -38,9 +33,9 @@ public extension UIView {
         }
     }
 
-    // MARK: - 调整此视图的大小，使其适合最大的子视图
+    // MARK: - 尺寸自适应
 
-    /// 调整此视图的大小，使其适合最大的子视图
+    /// 调整自身尺寸，使其刚好容纳所有子视图（取子视图最大右缘与下缘）
     func hm_resizeToFitSubviews() {
         var width: CGFloat = 0
         var height: CGFloat = 0
@@ -54,10 +49,9 @@ public extension UIView {
         frame = CGRect(x: hm_x, y: hm_y, width: width, height: height)
     }
 
-    // MARK: - 调整此视图的大小，使其适合最大的子视图
-
-    /// 调整此视图的大小，使其适合最大的子视图
-    /// - Parameter tagsToIgnore: 忽略特点tag值的子视图
+    /// 调整自身尺寸以容纳子视图，忽略指定 tag 的子视图
+    ///
+    /// - Parameter tagsToIgnore: 需要忽略的 tag 列表
     func hm_resizeToFitSubviews(_ tagsToIgnore: [Int]) {
         var width: CGFloat = 0
         var height: CGFloat = 0
@@ -73,65 +67,55 @@ public extension UIView {
         frame = CGRect(x: hm_x, y: hm_y, width: width, height: height)
     }
 
-    // MARK: - 调整视图的大小以适合其宽度
-
-    /// 调整视图的大小以适合其宽度
+    /// 调用 `sizeToFit` 后保持高度不变，仅调整宽度
     func hm_resizeToFitWidth() {
         let currentHeight = hm_height
         sizeToFit()
         frame.hm_height = currentHeight
     }
 
-    // MARK: - 调整视图的大小以适合其高度
-
-    /// 调整视图的大小以适合其高度
+    /// 调用 `sizeToFit` 后保持宽度不变，仅调整高度
     func hm_resizeToFitHeight() {
         let currentWidth = hm_width
         sizeToFit()
         frame.hm_width = currentWidth
     }
 
-    // MARK: - 获取视图最左边缘向左偏移
+    // MARK: - 边缘偏移计算（只计算，不修改 frame）
 
-    /// 获取视图最左边缘向左偏移
-    /// - Parameter offset: 偏移量
+    /// 左边缘向左偏移后的 X 坐标，即 `hm_left - offset`
     func hm_leftOffset(_ offset: CGFloat) -> CGFloat {
         return hm_left - offset
     }
 
-    // MARK: - 视图最右边缘向右偏移
-
-    /// 视图最右边缘向右偏移
-    /// - Parameter offset: 偏移量
+    /// 右边缘向右偏移后的 X 坐标，即 `hm_right + offset`
     func hm_rightOffset(_ offset: CGFloat) -> CGFloat {
         return hm_right + offset
     }
 
-    // MARK: - 视图最顶部边缘向上偏移
-
-    /// 视图最顶部边缘向上偏移
-    /// - Parameter offset: 偏移量
+    /// 上边缘向上偏移后的 Y 坐标，即 `hm_top - offset`
     func hm_topOffset(_ offset: CGFloat) -> CGFloat {
         return hm_top - offset
     }
 
-    // MARK: - 视图最底部边缘向下偏移
-
-    /// 视图最底部边缘向下偏移
-    /// - Parameter offset: 偏移量
+    /// 下边缘向下偏移后的 Y 坐标，即 `hm_bottom + offset`
     func hm_bottomOffset(_ offset: CGFloat) -> CGFloat {
         return hm_bottom + offset
     }
 
-    // MARK: - 宽度缩小
-
-    /// 宽度缩小
-    /// - Parameter offset: 偏移量
+    /// 宽度减去偏移量后的值，即 `hm_width - offset`
     func hm_alignRight(_ offset: CGFloat) -> CGFloat {
         return hm_width - offset
     }
 
-    /// EZSwiftExtensions
+    // MARK: - 纵向排列
+
+    /// 计算可见子视图纵向排列的总高度，可选择同时重排子视图
+    ///
+    /// - Parameters:
+    ///   - reorder: 为 `true` 时按数组顺序把子视图依次纵向排列（保持各自 x、宽高）
+    ///   - tagsToIgnore: 需要忽略的 tag 列表；隐藏的子视图始终被跳过
+    /// - Returns: 所有参与计算的子视图高度之和
     func hm_reorderSubViews(_ reorder: Bool = false, tagsToIgnore: [Int] = []) -> CGFloat {
         var currentHeight: CGFloat = 0
         for someView in subviews {
@@ -146,9 +130,11 @@ public extension UIView {
         return currentHeight
     }
 
-    // MARK: - 在父视图中水平居中
+    // MARK: - 父视图居中
 
-    /// 在父视图中水平居中
+    /// 在父视图中水平居中（修改 frame，非 Auto Layout）
+    ///
+    /// - Note: 没有父视图时 Debug 下触发断言，Release 下不做处理
     func hm_centerXInSuperView() {
         guard let parentView = superview else {
             assertionFailure("Error: The view \(self) doesn't have a superview")
@@ -157,9 +143,9 @@ public extension UIView {
         hm_x = parentView.hm_width / 2 - hm_width / 2
     }
 
-    // MARK: - 在父视图中垂直居中
-
-    /// 在父视图中垂直居中
+    /// 在父视图中垂直居中（修改 frame，非 Auto Layout）
+    ///
+    /// - Note: 没有父视图时 Debug 下触发断言，Release 下不做处理
     func hm_centerYInSuperView() {
         guard let parentView = superview else {
             assertionFailure("Error: The view \(self) doesn't have a superview")
@@ -168,9 +154,7 @@ public extension UIView {
         hm_y = parentView.hm_height / 2 - hm_height / 2
     }
 
-    // MARK: - 在父视图中居中
-
-    /// 在父视图中居中
+    /// 在父视图中水平且垂直居中（修改 frame，非 Auto Layout）
     func hm_centerInSuperView() {
         hm_centerXInSuperView()
         hm_centerYInSuperView()

@@ -1,19 +1,21 @@
 //
-//  Ex_UIViewTransform.swift
+//  UIViewTransform.swift
 //  HMCoreKit
 //
+//  UIView 扩展：带透视的 3D 旋转与缩放
 //  Created by huimin on 2019/10/11.
 //  Copyright © 2019 huimin. All rights reserved.
 //
 
 import UIKit
 
-// MARK: - 图像变换
 public extension UIView {
-    // MARK: - x轴旋转
+    // MARK: - 3D 旋转
 
-    /// x轴旋转
-    /// - Parameter x: 角度
+    /// 绕 X 轴旋转（带透视效果）
+    ///
+    /// - Note: 透视项 `m34` 为 -1/1000，旋转后 `m34` 会被 `CATransform3DRotate` 按 `cosθ` 联动缩放
+    /// - Parameter x: 旋转角度（单位：度）
     func hm_rotationX(_ x: CGFloat) {
         var transform = CATransform3DIdentity
         transform.m34 = 1.0 / -1000.0
@@ -21,10 +23,10 @@ public extension UIView {
         layer.transform = transform
     }
 
-    // MARK: - y轴旋转
-
-    ///  y轴旋转
-    /// - Parameter y: 角度
+    /// 绕 Y 轴旋转（带透视效果）
+    ///
+    /// - Note: 透视项 `m34` 为 -1/1000，旋转后 `m34` 会被 `CATransform3DRotate` 按 `cosθ` 联动缩放
+    /// - Parameter y: 旋转角度（单位：度）
     func hm_rotationY(_ y: CGFloat) {
         var transform = CATransform3DIdentity
         transform.m34 = 1.0 / -1000.0
@@ -32,10 +34,10 @@ public extension UIView {
         layer.transform = transform
     }
 
-    // MARK: - z轴旋转
-
-    /// z轴旋转
-    /// - Parameter z: 角度
+    /// 绕 Z 轴旋转（带透视效果）
+    ///
+    /// - Note: Z 轴旋转不影响透视项 `m34`
+    /// - Parameter z: 旋转角度（单位：度）
     func hm_rotationZ(_ z: CGFloat) {
         var transform = CATransform3DIdentity
         transform.m34 = 1.0 / -1000.0
@@ -43,12 +45,12 @@ public extension UIView {
         layer.transform = transform
     }
 
-    // MARK: - 旋转
-
-    /// 旋转
-    /// - Parameter x: 角度
-    /// - Parameter y: 角度
-    /// - Parameter z: 角度
+    /// 依次绕 X、Y、Z 轴旋转（带透视效果）
+    ///
+    /// - Parameters:
+    ///   - x: X 轴旋转角度（单位：度）
+    ///   - y: Y 轴旋转角度（单位：度）
+    ///   - z: Z 轴旋转角度（单位：度）
     func hm_rotation(x: CGFloat, y: CGFloat, z: CGFloat) {
         var transform = CATransform3DIdentity
         transform.m34 = 1.0 / -1000.0
@@ -60,9 +62,11 @@ public extension UIView {
 
     // MARK: - 缩放
 
-    /// 缩放
-    /// - Parameter x: 倍率
-    /// - Parameter y: 倍率
+    /// 按 X、Y 方向倍率缩放（Z 方向保持 1）
+    ///
+    /// - Parameters:
+    ///   - x: X 方向缩放倍率
+    ///   - y: Y 方向缩放倍率
     func hm_scale(x: CGFloat, y: CGFloat) {
         var transform = CATransform3DIdentity
         transform.m34 = 1.0 / -1000.0

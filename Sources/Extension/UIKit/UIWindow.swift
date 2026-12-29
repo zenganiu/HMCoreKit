@@ -1,7 +1,8 @@
 //
-//  Ex_UIWindow.swift
+//  UIWindow.swift
 //  HMCoreKit
 //
+//  UIWindow 扩展：根控制器切换
 //  Created by huimin on 2019/9/24.
 //  Copyright © 2019 huimin. All rights reserved.
 //
@@ -9,11 +10,12 @@
 import UIKit
 
 public extension UIWindow {
-    /// 切换根视图控制器
+    /// 以转场动画切换根视图控制器
+    ///
     /// - Parameters:
-    ///   - rootVC: 控制器
-    ///   - options: 动画类型
-    ///   - completion: 结束后回调（动画被打断时也会回调，避免调用方一直等待）
+    ///   - rootVC: 新的根视图控制器
+    ///   - options: 转场动画类型，默认交叉淡入淡出
+    ///   - completion: 结束回调；动画被打断时也会回调，避免调用方一直等待
     func hm_switchRootVC(rootVC: UIViewController,
                          options: UIView.AnimationOptions = .transitionCrossDissolve,
                          completion: (() -> Void)? = nil) {

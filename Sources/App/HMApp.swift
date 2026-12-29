@@ -2,6 +2,7 @@
 //  HMApp.swift
 //  HMCoreKit
 //
+//  App 全局信息：版本、运行环境、屏幕参数与系统能力封装
 //  Created by huimin on 2019/9/25.
 //  Copyright © 2019 huimin. All rights reserved.
 //
@@ -10,13 +11,13 @@ import SystemConfiguration
 import SystemConfiguration.CaptiveNetwork
 import UIKit
 
-/// App全局信息
+/// App 全局信息入口
 public enum HMApp { }
 
 public extension HMApp {
-    // MARK: - 应用名称
+    // MARK: - 应用信息
 
-    /// 应用名称
+    /// 应用显示名称（优先 `CFBundleDisplayName`，其次 `CFBundleName`）
     static var appDisplayName: String? {
         if let bundleDisplayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String {
             return bundleDisplayName
@@ -26,29 +27,22 @@ public extension HMApp {
         return nil
     }
 
-    // MARK: - 应用版本
-
-    /// 应用版本
+    /// 应用版本号（`CFBundleShortVersionString`，如 `"1.2.0"`）
     static var appVersion: String? {
         return Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
     }
 
-    // MARK: - 应用构建版本
-
-    /// 应用构建版本
+    /// 应用构建版本号（`CFBundleVersion`，如 `"102"`）
     static var appBuild: String? {
         return Bundle.main.object(forInfoDictionaryKey: kCFBundleVersionKey as String) as? String
     }
 
-    // MARK: - 应用标识符
-
-    /// 应用标识符
+    /// 应用 Bundle 标识符
     static var appBundleID: String? {
         return Bundle.main.bundleIdentifier
     }
 
-    // MARK: - 应用版本+构建版本
-
+    /// 版本号与构建号的组合字符串（如 `"v1.2.0(102)"`；两者相同时为 `"v1.2.0"`，缺失时返回 `nil`）
     static var appVersionAndBuild: String? {
         if appVersion != nil && appBuild != nil {
             if appVersion == appBuild {
@@ -60,19 +54,17 @@ public extension HMApp {
         return nil
     }
 
-    /// 设备的UUID
+    /// 设备 UUID（IDFV，应用供应商唯一标识）
     static var uuid: String? {
         return UIDevice.current.identifierForVendor?.uuidString
     }
 
-    /// 便捷判断：是否是纯正的 App Store 正式包
+    /// 是否是 App Store 正式包（基于收据判断，见 `HMAppEnvironment`）
     static var isAppStore: Bool {
         return HMAppEnvironment.isAppStore
     }
 
-    // MARK: - 设备架构版本
-
-    /// 设备架构版本(x86_64/ARM64)
+    /// 设备架构（如 `arm64`、`x86_64`，来自 `hw.machine`）
     static var deviceVersion: String {
         var size: Int = 0
         sysctlbyname("hw.machine", nil, &size, nil, 0)
@@ -81,9 +73,9 @@ public extension HMApp {
         return String(cString: machine)
     }
 
-    // MARK: - 是否调试模式
+    // MARK: - 运行环境
 
-    /// 是否调试模式
+    /// 是否 Debug 编译包
     static var isDebug: Bool {
         #if DEBUG
             return true
@@ -92,9 +84,7 @@ public extension HMApp {
         #endif
     }
 
-    // MARK: - 是否正式模式
-
-    /// 是否正式模式
+    /// 是否 Release 编译包
     static var isRelease: Bool {
         #if DEBUG
             return false
@@ -103,9 +93,7 @@ public extension HMApp {
         #endif
     }
 
-    // MARK: - 是否是模拟器
-
-    /// 是否是模拟器
+    /// 是否运行在模拟器
     static var isSimulator: Bool {
         #if targetEnvironment(simulator)
             return true
@@ -114,9 +102,7 @@ public extension HMApp {
         #endif
     }
 
-    // MARK: - 是否是真机
-
-    /// 是否是真机
+    /// 是否运行在真机
     static var isDevice: Bool {
         #if targetEnvironment(simulator)
             return false
@@ -125,16 +111,14 @@ public extension HMApp {
         #endif
     }
 
-    // MARK: - 是否正在TestFlight
-
-    /// 是否正在TestFlight
+    /// 是否 TestFlight（含沙盒内购测试）渠道包
     static var isInTestFlight: Bool {
         return Bundle.main.appStoreReceiptURL?.path.contains("sandboxReceipt") == true
     }
 
-    // MARK: - 屏幕方向
+    // MARK: - 屏幕参数
 
-    /// 屏幕方向
+    /// 当前屏幕方向；无前台场景时返回 `.portrait`
     static var screenOrientation: UIInterfaceOrientation {
         let scene = UIApplication.shared.connectedScenes
             .first { scene in
@@ -143,31 +127,27 @@ public extension HMApp {
         return scene?.interfaceOrientation ?? .portrait
     }
 
-    // MARK: - 屏幕宽度
-
-    /// 屏幕宽度（当前方向下的宽度，不再随方向互换；需要固定竖屏宽度请用 portraitWidth）
+    /// 屏幕宽度（当前方向下的宽度；需要固定竖屏宽度请用 ``portraitWidth``）
     static var screenWidth: CGFloat {
         return UIScreen.main.bounds.size.width
     }
 
-    // MARK: - 屏幕高度
-
-    /// 屏幕高度（当前方向下的高度，不再随方向互换；需要固定竖屏高度请用 portraitHeight）
+    /// 屏幕高度（当前方向下的高度；需要固定竖屏高度请用 ``portraitHeight``）
     static var screenHeight: CGFloat {
         return UIScreen.main.bounds.size.height
     }
 
-    /// 竖屏宽度（无论当前方向，等价于旧版 screenWidth 的行为）
+    /// 竖屏宽度（宽高中的较小值，不随方向变化）
     static var portraitWidth: CGFloat {
         return min(UIScreen.main.bounds.size.width, UIScreen.main.bounds.size.height)
     }
 
-    /// 竖屏高度（无论当前方向，等价于旧版 screenHeight 的行为）
+    /// 竖屏高度（宽高中的较大值，不随方向变化）
     static var portraitHeight: CGFloat {
         return max(UIScreen.main.bounds.size.width, UIScreen.main.bounds.size.height)
     }
 
-    /// 底部安全区高度（Home Indicator）
+    /// 底部安全区高度（Home Indicator），无前台场景时为 0
     static var safeAreaBottom: CGFloat {
         guard let windowScene = UIApplication.shared.connectedScenes
             .first(where: { scene in
@@ -179,9 +159,7 @@ public extension HMApp {
         return window.safeAreaInsets.bottom
     }
 
-    // MARK: - 顶部状态栏高度
-
-    /// 顶部状态栏高度
+    /// 顶部状态栏高度，无前台场景时为 0
     static var screenStatusBarHeight: CGFloat {
         guard let windowScene = UIApplication.shared.connectedScenes
             .first(where: { scene in
@@ -193,29 +171,25 @@ public extension HMApp {
         return manager.statusBarFrame.height
     }
 
-    // MARK: - 不含状态栏屏幕高度
-
-    /// 不含状态栏屏幕高度（固定竖屏高度 - 状态栏高度）
+    /// 不含状态栏的屏幕高度（``portraitHeight`` - 状态栏高度）
     static var screenHeightWithoutStatusBar: CGFloat {
         return portraitHeight - screenStatusBarHeight
     }
 
-    // MARK: - 当前地区
-
-    /// 当前地区
+    /// 当前地区的本地化名称（如 `"中国"`），取不到时返回 `nil`
     static var currentRegion: String? {
         guard let code = Locale.current.regionCode else { return nil }
         return Locale.current.localizedString(forRegionCode: code)
     }
 
-    // MARK: - 系统截屏事件
+    // MARK: - 系统截屏监听
 
-    /// 系统截屏事件
+    /// 监听系统截屏事件（主队列回调）
     ///
-    /// 返回观察者 token：不再需要监听时必须调用
-    /// `NotificationCenter.default.removeObserver(token)` 移除，
-    /// 否则闭包及其捕获对象会一直常驻，重复注册会导致一次截屏触发多次回调。
-    /// - Parameter action: 回调闭包
+    /// - Important: 返回的观察者 token 必须在不再需要时通过
+    ///   `NotificationCenter.default.removeObserver(token)` 移除，
+    ///   否则闭包及其捕获对象会一直常驻，重复注册会导致一次截屏触发多次回调。
+    /// - Parameter action: 截屏后的回调闭包
     /// - Returns: 观察者 token，用于移除监听
     @discardableResult
     static func detectScreenShot(_ action: @escaping () -> Void) -> NSObjectProtocol {
@@ -226,11 +200,14 @@ public extension HMApp {
         }
     }
 
-    // MARK: - 拨打电话
+    // MARK: - 系统能力
 
-    /// 拨打电话（使用系统公开的 tel:// scheme，避免私有 telprompt:// 的审核风险）
-    /// - Parameter phoneNum: 电话
-    /// - Parameter completionHandle: 唤起结果回调：true=系统已受理拨号请求，false=号码为空或无法打开
+    /// 拨打电话
+    ///
+    /// - Note: 号码会先过滤为纯数字；使用系统公开的 `tel://` scheme，避免私有 `telprompt://` 的审核风险
+    /// - Parameters:
+    ///   - phoneNum: 电话号码（可含 `-`、空格等分隔符）
+    ///   - completionHandle: 唤起结果回调：`true` 表示系统已受理拨号请求，`false` 表示号码为空或无法打开
     static func call(phoneNum: String, completionHandle: ((Bool) -> Void)?) {
         // 清理号码：只保留数字
         let cleanPhone = phoneNum.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
@@ -241,22 +218,18 @@ public extension HMApp {
         UIApplication.shared.open(url, options: [:], completionHandler: completionHandle)
     }
 
-    // MARK: - 复制文本
-
-    /// 复制文本
-    /// - Parameter text: 内容
+    /// 复制文本到系统剪贴板
+    ///
+    /// - Note: 测试宿主或无剪贴板服务的环境下写入可能不生效
     static func paste(text: String) {
         let paste = UIPasteboard.general
         paste.string = text
     }
 
-    // MARK: - 获取当前连接SSID
-
-    /// 获取当前连接SSID
+    /// 获取当前连接的 Wi-Fi SSID
     ///
-    /// 注意：iOS 13+ 需要定位权限及Access WiFi Information能力，
-    /// iOS 14起CNCopyCurrentNetworkInfo已废弃，拿不到时返回空字符串
-    /// - Returns: SSID
+    /// - Note: iOS 13+ 需要定位权限及 Access WiFi Information 能力；iOS 14 起 `CNCopyCurrentNetworkInfo` 已废弃，拿不到时返回空字符串
+    /// - Returns: SSID，获取失败时返回 `""`
     static func getUsedSSID() -> String {
         guard let interfaces = CNCopySupportedInterfaces() as? [String] else {
             return ""
@@ -270,9 +243,9 @@ public extension HMApp {
         return ""
     }
 
-    // MARK: - keywindow
+    // MARK: - keyWindow
 
-    /// 获取应用keywindow
+    /// 获取前台场景的 keyWindow，无前台场景时返回 `nil`
     static func keywindow() -> UIWindow? {
         guard let scene = UIApplication.shared.connectedScenes
             .first(where: { scene in

@@ -1,71 +1,74 @@
 //
-//  Ex_UIImage.swift
+//  UIImage.swift
 //  HMCoreKit
 //
+//  UIImage 扩展：压缩、裁剪、缩放、旋转、着色与圆角（部分实现参考 SwifterSwift）
 //  Created by huimin on 2019/9/26.
 //  Copyright © 2019 huimin. All rights reserved.
 //
 
 import UIKit
 
-// MARK: - 属性
-
 public extension UIImage {
-    /// 图片大小 (字节)
+    // MARK: - 属性
+
+    /// JPEG（质量 1.0）编码后的字节数；编码失败返回 0
     var hm_bytesSize: Int {
         return jpegData(compressionQuality: 1)?.count ?? 0
     }
 
-    /// 图片大小 (kb)
+    /// JPEG（质量 1.0）编码后的大小，单位 KB
     var hm_kilobytesSize: Int {
         return hm_bytesSize / 1024
     }
 
-    /// 始终显示原始图片
+    /// 始终以原始颜色渲染的图片（`.alwaysOriginal`）
     var hm_original: UIImage {
         return withRenderingMode(.alwaysOriginal)
     }
 
-    /// 始终显示模板图片
+    /// 始终以模板色渲染的图片（`.alwaysTemplate`，可随 tintColor 着色）
     var hm_template: UIImage {
         return withRenderingMode(.alwaysTemplate)
     }
 
-    /// 宽度
+    /// 图片宽度（点，非像素）
     var hm_width: CGFloat {
         return size.width
     }
 
-    /// 高度
+    /// 图片高度（点，非像素）
     var hm_height: CGFloat {
         return size.height
     }
 }
 
-// MARK: - 方法
-
 public extension UIImage {
-    /// SwifterSwift: Compressed UIImage from original UIImage.
+    // MARK: - 压缩
+
+    /// 压缩为 JPEG 图片
     ///
-    /// - Parameter quality: The quality of the resulting JPEG image, expressed as a value from 0.0 to 1.0. The value 0.0 represents the maximum compression (or lowest quality) while the value 1.0 represents the least compression (or best quality), (default is 0.5).
-    /// - Returns: optional UIImage (if applicable).
+    /// - Parameter quality: 压缩质量（0～1），0 压缩率最高、质量最差，1 质量最好，默认 0.5
+    /// - Returns: 压缩后的图片；JPEG 编码失败时返回 `nil`
     func hm_compressed(quality: CGFloat = 0.5) -> UIImage? {
         guard let data = hm_compressedData(quality: quality) else { return nil }
         return UIImage(data: data)
     }
 
-    /// SwifterSwift: Compressed UIImage data from original UIImage.
+    /// 压缩为 JPEG 数据
     ///
-    /// - Parameter quality: The quality of the resulting JPEG image, expressed as a value from 0.0 to 1.0. The value 0.0 represents the maximum compression (or lowest quality) while the value 1.0 represents the least compression (or best quality), (default is 0.5).
-    /// - Returns: optional Data (if applicable).
+    /// - Parameter quality: 压缩质量（0～1），默认 0.5
+    /// - Returns: JPEG 数据；编码失败时返回 `nil`
     func hm_compressedData(quality: CGFloat = 0.5) -> Data? {
         return self.jpegData(compressionQuality: quality)
     }
 
-    /// SwifterSwift: UIImage Cropped to CGRect.
+    // MARK: - 裁剪
+
+    /// 按指定矩形裁剪图片
     ///
-    /// - Parameter rect: CGRect to crop UIImage to (点坐标，内部按scale换算为像素).
-    /// - Returns: cropped UIImage
+    /// - Parameter rect: 裁剪区域（点坐标，内部按 `scale` 换算为像素）
+    /// - Returns: 裁剪后的图片（保留原图 scale 与方向）；区域超出原图或裁剪失败时返回原图
     func hm_cropped(to rect: CGRect) -> UIImage {
         guard rect.size.width <= self.size.width && rect.size.height <= self.size.height else { return self }
         // cgImage是像素坐标，rect是点坐标，必须乘scale
@@ -77,12 +80,14 @@ public extension UIImage {
         return UIImage(cgImage: image, scale: self.scale, orientation: self.imageOrientation)
     }
 
-    /// SwifterSwift: UIImage scaled to height with respect to aspect ratio.
+    // MARK: - 等比缩放
+
+    /// 等比缩放到指定高度
     ///
     /// - Parameters:
-    ///   - toHeight: new height.
-    ///   - opaque: flag indicating whether the bitmap is opaque.
-    /// - Returns: optional scaled UIImage (if applicable).
+    ///   - toHeight: 目标高度（点），必须大于 0 且为有限值
+    ///   - opaque: 位图是否不透明，默认 `false`
+    /// - Returns: 缩放后的图片；原图为空或目标值非法时返回 `nil`
     func hm_scaled(toHeight: CGFloat, opaque: Bool = false) -> UIImage? {
         // 原图为空或目标值非法时直接返回 nil，避免除零后尺寸变 inf 导致创建上下文异常
         guard self.size.width > 0, self.size.height > 0, toHeight > 0, toHeight.isFinite else { return nil }
@@ -95,12 +100,12 @@ public extension UIImage {
         return newImage
     }
 
-    /// SwifterSwift: UIImage scaled to width with respect to aspect ratio.
+    /// 等比缩放到指定宽度
     ///
     /// - Parameters:
-    ///   - toWidth: new width.
-    ///   - opaque: flag indicating whether the bitmap is opaque.
-    /// - Returns: optional scaled UIImage (if applicable).
+    ///   - toWidth: 目标宽度（点），必须大于 0 且为有限值
+    ///   - opaque: 位图是否不透明，默认 `false`
+    /// - Returns: 缩放后的图片；原图为空或目标值非法时返回 `nil`
     func hm_scaled(toWidth: CGFloat, opaque: Bool = false) -> UIImage? {
         guard self.size.width > 0, self.size.height > 0, toWidth > 0, toWidth.isFinite else { return nil }
         let scale = toWidth / self.size.width
@@ -112,13 +117,16 @@ public extension UIImage {
         return newImage
     }
 
-    /// SwifterSwift: Creates a copy of the receiver rotated by the given angle.
+    // MARK: - 旋转
+
+    /// 按角度旋转图片（画布自动扩展为旋转后的包围矩形）
     ///
-    ///     // Rotate the image by 180°
-    ///     image.hm_rotated(by: Measurement(value: 180, unit: .degrees))
+    /// ```swift
+    /// image.hm_rotated(by: Measurement(value: 180, unit: .degrees))
+    /// ```
     ///
-    /// - Parameter angle: The angle measurement by which to rotate the image.
-    /// - Returns: A new image rotated by the given angle.
+    /// - Parameter angle: 旋转角度（`Measurement<UnitAngle>`）
+    /// - Returns: 旋转后的图片（保留原图 scale，避免 Retina 屏模糊）；上下文创建失败时返回 `nil`
     @available(iOS 10.0, tvOS 10.0, watchOS 3.0, *)
     func hm_rotated(by angle: Measurement<UnitAngle>) -> UIImage? {
         let radians = CGFloat(angle.converted(to: .radians).value)
@@ -142,10 +150,10 @@ public extension UIImage {
         return UIGraphicsGetImageFromCurrentImageContext()
     }
 
-    // MARK: -图片旋转
-
-    /// 图片旋转
-    /// - Parameter radians: 弧度
+    /// 按弧度旋转图片（画布自动扩展为旋转后的包围矩形）
+    ///
+    /// - Parameter radians: 旋转弧度
+    /// - Returns: 旋转后的图片（保留原图 scale）；上下文创建失败时返回 `nil`
     func hm_rotated(by radians: CGFloat) -> UIImage? {
         let destRect = CGRect(origin: .zero, size: self.size)
             .applying(CGAffineTransform(rotationAngle: radians))
@@ -166,10 +174,12 @@ public extension UIImage {
         return UIGraphicsGetImageFromCurrentImageContext()
     }
 
-    // MARK: -设置图片填充色
+    // MARK: - 着色
 
-    /// 设置图片填充色
-    /// - Parameter color: 颜色
+    /// 以原图为蒙版填充指定颜色（保留原图的 alpha 形状）
+    ///
+    /// - Parameter color: 填充颜色
+    /// - Returns: 着色后的图片；缺少 `cgImage` 或渲染失败时返回原图
     func hm_filled(withColor color: UIColor) -> UIImage {
         UIGraphicsBeginImageContextWithOptions(self.size, false, self.scale)
         defer {
@@ -187,11 +197,12 @@ public extension UIImage {
         return UIGraphicsGetImageFromCurrentImageContext() ?? self
     }
 
-    // MARK: -设置图片前景色
-
-    /// 设置图片前景色
-    /// - Parameter color: 颜色
-    /// - Parameter blendMode: 混合模式
+    /// 按混合模式为图片着色（默认 `.destinationIn`，即保留原图 alpha 的染色）
+    ///
+    /// - Parameters:
+    ///   - color: 目标颜色
+    ///   - blendMode: 混合模式，默认 `.destinationIn`
+    /// - Returns: 着色后的图片；渲染失败时返回原图
     func hm_tint(_ color: UIColor, blendMode: CGBlendMode = .destinationIn) -> UIImage {
         let drawRect = CGRect(x: 0.0, y: 0.0, width: self.size.width, height: self.size.height)
         UIGraphicsBeginImageContextWithOptions(self.size, false, self.scale)
@@ -205,12 +216,12 @@ public extension UIImage {
         return UIGraphicsGetImageFromCurrentImageContext() ?? self
     }
 
-    // MARK: -添加圆角
+    // MARK: - 圆角
 
-    /// 添加圆角
-    /// - Parameters:
-    ///   - radius: 圆角半径；nil为圆形
-    /// - Returns: 圆角的UIImage
+    /// 生成圆角图片
+    ///
+    /// - Parameter radius: 圆角半径；传 `nil`、负数或超过宽高较小值一半时按圆形（最大半径）处理
+    /// - Returns: 圆角图片；渲染失败时返回 `nil`
     func hm_withRoundedCorners(radius: CGFloat? = nil) -> UIImage? {
         let maxRadius = min(self.size.width, self.size.height) / 2
         let cornerRadius: CGFloat
@@ -229,15 +240,14 @@ public extension UIImage {
     }
 }
 
-// MARK: - 初始化
-
 public extension UIImage {
-    // MARK: -通过颜色值创建图片
+    // MARK: - 初始化
 
-    /// 通过颜色值创建图片
+    /// 创建纯色图片
+    ///
     /// - Parameters:
-    ///   - color: image fill color.
-    ///   - size: image size.
+    ///   - color: 填充颜色
+    ///   - size: 图片尺寸
     convenience init(color: UIColor, size: CGSize) {
         UIGraphicsBeginImageContextWithOptions(size, false, 1)
         defer {
@@ -254,7 +264,7 @@ public extension UIImage {
 }
 
 public extension String {
-    /// 从资源文件获取图片
+    /// 以字符串作为图片名，从主 bundle 加载图片；不存在时返回 `nil`
     func hm_toImage() -> UIImage? {
         return UIImage(named: self)
     }

@@ -2,20 +2,29 @@
 //  HMAppEnvironment.swift
 //  HMCoreKit
 //
+//  App 运行渠道判断：Debug / TestFlight / App Store
 //  Created by dmcb on 2026/6/12.
 //  Copyright © 2026 huimin. All rights reserved.
 //
 
 import Foundation
 
+/// App 运行渠道（分发环境）判断
 public struct HMAppEnvironment {
+    /// 运行渠道
     public enum Environment {
         case debug // Xcode 直连调试、模拟器或企业证书、AdHoc 打包
         case testFlight // TestFlight 外部测试版
         case appStore // App Store 官方正式版
     }
 
-    /// 获取当前 App 的运行渠道/环境
+    /// 当前 App 的运行渠道
+    ///
+    /// 判断依据：
+    /// 1. 模拟器直接判定为 `.debug`；
+    /// 2. 取不到 StoreKit 收据路径判定为 `.debug`；
+    /// 3. 收据文件名为 `sandboxReceipt` 判定为 `.testFlight`（TestFlight 与沙盒内购测试一致）；
+    /// 4. 其余情况判定为 `.appStore`。
     public static var current: Environment {
         // 1. 优先排除模拟器（模拟器直接判定为开发环境）
         #if targetEnvironment(simulator)
@@ -41,7 +50,7 @@ public struct HMAppEnvironment {
         #endif
     }
 
-    /// 便捷判断：是否是纯正的 App Store 正式包
+    /// 是否是 App Store 正式包（`current == .appStore`）
     public static var isAppStore: Bool {
         return current == .appStore
     }

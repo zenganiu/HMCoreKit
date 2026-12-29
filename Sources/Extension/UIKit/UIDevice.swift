@@ -1,7 +1,8 @@
 //
-//  Ex_UIDevice.swift
+//  UIDevice.swift
 //  HMCoreKit
 //
+//  UIDevice 扩展：屏幕旋转、设备信息与机型识别
 //  Created by huimin on 2019/9/24.
 //  Copyright © 2019 huimin. All rights reserved.
 //
@@ -9,10 +10,15 @@
 import UIKit
 
 public extension UIDevice {
-    // MARK: - 强制屏幕旋转
+    // MARK: - 屏幕旋转
 
-    /// 强制屏幕旋转（iOS 16+ 使用公开 API requestGeometryUpdate；iOS 15 仅触发系统重新计算支持方向）
-    /// - Parameter orientation: 旋转方向
+    /// 强制屏幕旋转
+    ///
+    /// - Note:
+    ///   - iOS 16+ 使用公开 API `requestGeometryUpdate`；
+    ///   - iOS 15 没有公开的强制旋转 API，仅触发系统按当前支持方向重新计算；
+    ///   - 找不到前台窗口场景时不做任何处理。
+    /// - Parameter orientation: 目标方向，`.unknown` 会被忽略
     func hm_forceRotateOrientation(orientation: UIInterfaceOrientation) {
         guard orientation != .unknown else { return }
         // 优先取当前活跃的窗口场景，其次取非活跃的前台场景
@@ -47,69 +53,59 @@ public extension UIDevice {
         }
     }
 
-    // MARK: - 是否是iPad
+    // MARK: - 设备判断
 
-    /// 设备是否是iPad
+    /// 当前设备是否是 iPad
     static func hm_isPad() -> Bool {
         return UIDevice.current.userInterfaceIdiom == UIUserInterfaceIdiom.pad
     }
 
-    // MARK: - 是否是iPhone
-
-    /// 设备是否是iPhone
+    /// 当前设备是否是 iPhone
     static func hm_isPhone() -> Bool {
         return UIDevice.current.userInterfaceIdiom == UIUserInterfaceIdiom.phone
     }
 
-    // MARK: - 设备系统语言,默认为en
+    // MARK: - 系统信息
 
-    /// 设备系统语言（用户首选语言，如 zh-Hans-CN、en-US），取不到时默认为 en
-    /// - Returns: 系统语言
+    /// 设备系统首选语言（如 `zh-Hans-CN`、`en-US`），取不到时返回 `"en"`
+    ///
+    /// - Note: 取 `Locale.preferredLanguages`（用户系统语言），而非 App 的可用本地化语言
     static func hm_deviceLanguage() -> String {
         // Bundle.main.preferredLocalizations 是 App 的可用语言且可能为空数组，
         // 设备系统语言应取 Locale.preferredLanguages
         return Locale.preferredLanguages.first ?? "en"
     }
 
-    // MARK: - 设备名称
-
-    /// 设备名称
+    /// 设备名称（用户在设置中填写的名称）
     static func hm_deviceName() -> String {
         return UIDevice.current.name
     }
 
-    // MARK: - 设备版本(Float)
-
-    /// 设备版本(Float)
+    /// 系统版本号的 Float 形式（如 `"17.2.1"` 会转为 `17.2`，只适合粗略比较）
     static func hm_systemFloatVersion() -> Float {
         return (hm_systemVersion() as NSString).floatValue
     }
 
-    // MARK: - 设备版本(String)
-
-    /// 设备版本(String)
+    /// 系统版本号字符串（如 `"17.2.1"`）
     static func hm_systemVersion() -> String {
         return UIDevice.current.systemVersion
     }
 
-    // MARK: - 设备系统名称 (iOS)
-
-    /// 设备系统名称 (iOS)
-    /// - Returns: 名称
+    /// 系统名称（如 `"iOS"`）
     static func hm_systemName() -> String {
         return UIDevice.current.systemName
     }
 
-    // MARK: - UUID
-
-    /// UUID
+    /// 应用供应商唯一标识（IDFV）；同一供应商的 App 在同一设备上保持一致，取不到时返回 `nil`
     static func hm_uuid() -> String? {
         return UIDevice.current.identifierForVendor?.uuidString
     }
 
-    // MARK: - 获取iOS设备型号
+    // MARK: - 机型识别
 
-    /// 获取iOS设备型号
+    /// 设备型号名称（如 `"iPhone 14 Pro"`）；模拟器返回 `"Simulator"`，未收录的新机型返回原始标识符（如 `"iPhone19,2"`）
+    ///
+    /// - Note: 机型映射表需要随新设备发布持续补充
     static var hm_modelName: String {
         var systemInfo = utsname()
         uname(&systemInfo)

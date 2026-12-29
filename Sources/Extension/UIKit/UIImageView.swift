@@ -1,7 +1,8 @@
 //
-//  Ex_UIImageView.swift
+//  UIImageView.swift
 //  HMCoreKit
 //
+//  UIImageView 扩展：便利初始化、图片下载与模糊效果
 //  Created by huimin on 2019/9/24.
 //  Copyright © 2019 huimin. All rights reserved.
 //
@@ -13,11 +14,13 @@ private enum HMDownloadAssociatedKeys {
 }
 
 private extension UIImageView {
+    /// 当前下载任务，用于重复调用时取消上一次请求
     var hm_downloadTask: URLSessionDataTask? {
         get { objc_getAssociatedObject(self, &HMDownloadAssociatedKeys.taskKey) as? URLSessionDataTask }
         set { objc_setAssociatedObject(self, &HMDownloadAssociatedKeys.taskKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
 
+    /// 本次请求的标识，用于只响应最新一次请求的回调
     var hm_downloadToken: String? {
         get { objc_getAssociatedObject(self, &HMDownloadAssociatedKeys.tokenKey) as? String }
         set { objc_setAssociatedObject(self, &HMDownloadAssociatedKeys.tokenKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
@@ -25,10 +28,13 @@ private extension UIImageView {
 }
 
 public extension UIImageView {
-    /// 便利初始化方法
+    // MARK: - 便利初始化
+
+    /// 以图片和内容模式创建 ImageView
+    ///
     /// - Parameters:
-    ///   - aImage: UIImage
-    ///   - mode: 显示方式，默认scaleAspectFill
+    ///   - aImage: 图片
+    ///   - mode: 内容模式，默认 `.scaleAspectFill`
     convenience init(aImage: UIImage?, mode: UIView.ContentMode = .scaleAspectFill) {
         self.init(image: aImage)
         contentMode = mode
@@ -36,15 +42,18 @@ public extension UIImageView {
 
     // MARK: - 下载图片
 
-    /// 下载图片
+    /// 下载并展示网络图片
     ///
-    /// 重复调用会取消上一次未完成的请求；回调统一在主线程执行，且只回调最新一次请求的结果，
-    /// 避免 cell 复用后旧请求的图片覆盖新图。
-    /// - Parameter url: url
-    /// - Parameter contentMode: 显示方式
-    /// - Parameter placeholder: 占位图
-    /// - Parameter session: 发起请求的 URLSession，默认 `.shared`（便于单元测试注入）
-    /// - Parameter completionHandler: 完成后回调（主线程）
+    /// - Note:
+    ///   - 重复调用会取消上一次未完成的请求；
+    ///   - 回调统一在主线程执行，且只回调最新一次请求的结果，避免 Cell 复用后旧图覆盖新图；
+    ///   - 仅接受 HTTP 200 且 MIME 为 `image/*` 的响应，否则按失败处理。
+    /// - Parameters:
+    ///   - url: 图片地址
+    ///   - contentMode: 内容模式，默认 `.scaleAspectFit`
+    ///   - placeholder: 占位图，下载期间展示
+    ///   - session: 发起请求的 `URLSession`，默认 `.shared`（便于单元测试注入）
+    ///   - completionHandler: 完成回调（主线程），参数为下载成功的图片，失败为 `nil`
     func hm_download(
         from url: URL,
         contentMode: UIView.ContentMode = .scaleAspectFit,
@@ -83,10 +92,11 @@ public extension UIImageView {
         task.resume()
     }
 
-    // MARK: - 模糊
+    // MARK: - 模糊效果
 
-    /// 模糊
-    /// - Parameter style: 风格
+    /// 在视图上叠加一层模糊效果视图（`UIVisualEffectView`，尺寸随 bounds 自适应）
+    ///
+    /// - Parameter style: 模糊风格，默认 `.light`
     func hm_blur(withStyle style: UIBlurEffect.Style = .light) {
         let blurEffect = UIBlurEffect(style: style)
         let blurEffectView = UIVisualEffectView(effect: blurEffect)
@@ -96,10 +106,10 @@ public extension UIImageView {
         clipsToBounds = true
     }
 
-    // MARK: - 获取模糊图片
-
-    /// 获取模糊图片
-    /// - Parameter style: 风格
+    /// 叠加模糊效果并返回自身，便于链式调用
+    ///
+    /// - Parameter style: 模糊风格，默认 `.light`
+    /// - Returns: 当前 ImageView 自身
     @discardableResult
     func hm_blurred(withStyle style: UIBlurEffect.Style = .light) -> UIImageView {
         let imgView = self

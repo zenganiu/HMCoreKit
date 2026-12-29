@@ -2,13 +2,14 @@
 //  HMFile.swift
 //  HMCoreKit
 //
+//  沙盒文件管理：目录路径、增删改查与大小统计
 //  Created by huimin on 2020/3/23.
 //  Copyright © 2020 huimin. All rights reserved.
 //
 
 import Foundation
 
-/// 文件管理
+/// 沙盒文件管理器（单例）
 public final class HMFile {
     /// 单例对象
     public static let shared = HMFile()
@@ -18,58 +19,59 @@ public final class HMFile {
 
     private init() {}
 
+    // MARK: - 沙盒目录
+
     /// 沙盒根目录
     public var rootPath: String {
         return NSHomeDirectory()
     }
 
-    /*
-     保存应用程序的重要数据文件和用户数据文件等(例如从网上下载的图片或音乐文件);
-     该文件夹在应用程序更新时会自动备份，在连接iTunes时也可以自动同步备份其中的数据
-     */
-    /// 沙盒document 路径
+    /// Documents 目录路径
+    ///
+    /// 保存应用的重要数据文件和用户数据文件（如从网上下载的图片或音乐）；
+    /// 应用更新时保留，并会被 iTunes/iCloud 备份
     public var documentPath: String? {
         return documentUrl?.path
     }
 
-    /// 沙盒document URL
+    /// Documents 目录 URL
     public var documentUrl: URL? {
         return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
     }
 
-    /// 沙盒library 路径
+    /// Library 目录路径
     public var libraryPath: String? {
         return libraryUrl?.path
     }
 
-    /// 沙盒library Url
+    /// Library 目录 URL
     public var libraryUrl: URL? {
         return fileManager.urls(for: .libraryDirectory, in: .userDomainMask).first
     }
 
-    /*
-     保存应用运行时生成的缓存数据(如图片、视频、网络响应等);
-     系统可能在磁盘空间不足时清理该目录，应用需能重新生成其中内容，不会被iTunes/iCloud备份
-     */
-    /// 沙盒library/caches 路径
+    /// Library/Caches 目录路径
+    ///
+    /// 保存应用运行时生成的缓存数据（如图片、视频、网络响应）；
+    /// 系统可能在磁盘空间不足时清理该目录，应用需能重新生成其中内容，不会被 iTunes/iCloud 备份
     public var cachesPath: String? {
         return cachesUrl?.path
     }
 
-    /// 沙盒library/caches URL
+    /// Library/Caches 目录 URL
     public var cachesUrl: URL? {
         return fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first
     }
 
-    /// 沙盒临时文件路径
+    /// 临时文件目录（`NSTemporaryDirectory`），系统会不定期清理
     public var tempPath: String {
         return NSTemporaryDirectory()
     }
 
-    // MARK: - 创建文件夹,已存在不会创建
+    // MARK: - 创建文件夹
 
-    /// 创建文件夹，已存在不会创建
-    /// - Parameter path: 文件夹路径(全路径)
+    /// 创建文件夹（自动创建中间目录，已存在时不报错）
+    ///
+    /// - Parameter path: 文件夹全路径；传 `nil` 返回 `false`
     /// - Returns: 是否创建成功（已存在视为成功）
     @discardableResult
     public func createFolder(path: String?) -> Bool {
@@ -86,14 +88,13 @@ public final class HMFile {
         }
     }
 
-    // MARK: - 获取文件夹大小(单位: 字节) 不存在将返回0
+    // MARK: - 大小统计
 
-    /// 获取文件夹大小(单位: 字节) 不存在将返回0
+    /// 递归统计文件夹内普通文件的总大小（字节）
     ///
-    /// 递归遍历所有子目录，只累加普通文件的大小，跳过符号链接避免重复统计；
-    /// 使用URL枚举器批量预取文件属性，比逐个attributesOfItem快得多
-    /// - Parameter path: 文件夹路径(全路径)
-    /// - Returns: 文件夹内普通文件总大小（字节）
+    /// - Note: 只累加普通文件，跳过符号链接避免重复统计；使用 URL 枚举器批量预取属性，性能优于逐个 `attributesOfItem`
+    /// - Parameter path: 文件夹全路径；传 `nil` 或目录不存在时返回 0
+    /// - Returns: 总大小（字节）
     public func getSizeFolder(path: String?) -> Int64 {
         guard let path = path else {
             return 0
@@ -120,12 +121,24 @@ public final class HMFile {
         return folderSize
     }
 
-    // MARK: - 删除文件: URL路径
+    /// 获取单个文件的大小（字节），失败返回 0
+    public func getFileSize(path: String) -> UInt64 {
+        do {
+            let attrs = try fileManager.attributesOfItem(atPath: path)
+            return attrs[.size] as? UInt64 ?? 0
+        } catch {
+            HM.logger(content: "获取文件大小失败: \(error.localizedDescription)")
+            return 0
+        }
+    }
 
-    /// 删除文件: URL路径
+    // MARK: - 删除
+
+    /// 删除 URL 指定的文件或目录
+    ///
     /// - Parameters:
-    ///   - url: 文件路径
-    ///   - completion: 操作结果回调
+    ///   - url: 目标 URL
+    ///   - completion: 结果回调，成功时 error 为 `nil`
     public func deleteItem(url: URL, completion: ((Error?) -> Void)? = nil) {
         do {
             try fileManager.removeItem(at: url)
@@ -137,12 +150,11 @@ public final class HMFile {
         }
     }
 
-    // MARK: - 删除文件: String路径
-
-    /// 删除文件: String路径
+    /// 删除路径指定的文件或目录
+    ///
     /// - Parameters:
-    ///   - path: 文件路径
-    ///   - completion: 操作结果回调
+    ///   - path: 目标全路径
+    ///   - completion: 结果回调，成功时 error 为 `nil`
     public func deleteItem(path: String, completion: ((Error?) -> Void)? = nil) {
         do {
             try fileManager.removeItem(atPath: path)
@@ -153,22 +165,10 @@ public final class HMFile {
         }
     }
 
-    // MARK: - 判断文件是否存在
-
-    /// 判断文件是否存在
-    /// - Parameter filePath: 文件路径
-    /// - Returns: 文件是否存在bool
-    public func fileExist(filePath: String) -> Bool {
-        return fileManager.fileExists(atPath: filePath)
-    }
-
-    // MARK: - 删除文件夹所有内容
-
-    /// 删除文件夹所有内容（保留文件夹本身；文件夹不存在时自动创建）
+    /// 删除文件夹中的所有内容（保留文件夹本身；文件夹不存在时自动创建）
     ///
-    /// 逐个删除子项而不是"删掉整个文件夹再重建"：
-    /// 避免重建失败导致文件夹丢失，外部持有的目录路径/句柄也始终有效
-    /// - Parameter folder: 文件夹路径(全路径)
+    /// - Note: 逐个删除子项而不是"删掉整个文件夹再重建"，避免重建失败导致文件夹丢失，外部持有的目录路径/句柄始终有效
+    /// - Parameter folder: 文件夹全路径
     /// - Returns: 是否全部清理成功
     @discardableResult
     public func removeAll(folder: String) -> Bool {
@@ -187,11 +187,14 @@ public final class HMFile {
         }
     }
 
-    // MARK: - 获取文件创建时间
+    // MARK: - 属性查询
 
-    /// 获取文件创建时间
-    /// - Parameter path: 文件路径
-    /// - Returns: 时间
+    /// 文件或目录是否存在
+    public func fileExist(filePath: String) -> Bool {
+        return fileManager.fileExists(atPath: filePath)
+    }
+
+    /// 获取文件创建时间，失败返回 `nil`
     public func fileCreateDate(path: String) -> Date? {
         do {
             let attrs = try fileManager.attributesOfItem(atPath: path)
@@ -202,27 +205,13 @@ public final class HMFile {
         }
     }
 
-    // MARK: - 获取文件大小
+    // MARK: - 重命名 / 复制 / 移动
 
-    /// 获取文件大小
-    /// - Parameter path: 文件路径
-    /// - Returns: 大小（byte）
-    public func getFileSize(path: String) -> UInt64 {
-        do {
-            let attrs = try fileManager.attributesOfItem(atPath: path)
-            return attrs[.size] as? UInt64 ?? 0
-        } catch {
-            HM.logger(content: "获取文件大小失败: \(error.localizedDescription)")
-            return 0
-        }
-    }
-
-    // MARK: - 重命名文件
-
-    /// 重命名文件
+    /// 重命名（移动）文件
+    ///
     /// - Parameters:
-    ///   - oldPath: 旧名称
-    ///   - newPath: 新名称
+    ///   - oldPath: 原文件全路径
+    ///   - newPath: 目标全路径；与原路径相同时不处理并返回 `false`
     /// - Returns: 是否成功
     @discardableResult
     public func renameFile(oldPath: String, newPath: String) -> Bool {
@@ -237,13 +226,12 @@ public final class HMFile {
         }
     }
 
-    // MARK: - 复制文件
-
     /// 复制文件
+    ///
     /// - Parameters:
-    ///   - oldPath: 旧文件路径
-    ///   - newPath: 新文件路径
-    ///   - completionHandler: 操作结果回调
+    ///   - oldPath: 原文件全路径
+    ///   - newPath: 目标全路径（目标已存在时会失败）
+    ///   - completionHandler: 结果回调，包含是否成功与错误信息
     public func copyFile(oldPath: String,
                          newPath: String,
                          completionHandler: ((_ success: Bool, _ error: Error?) -> Void)? = nil) {
@@ -256,12 +244,11 @@ public final class HMFile {
         }
     }
 
-    // MARK: - 移动文件
-
     /// 移动文件
+    ///
     /// - Parameters:
-    ///   - oldPath: 旧文件路径
-    ///   - newPath: 新文件路径
+    ///   - oldPath: 原文件全路径
+    ///   - newPath: 目标全路径（目标已存在时会失败）
     /// - Returns: 是否成功
     @discardableResult
     public func moveFile(oldPath: String, newPath: String) -> Bool {
@@ -276,34 +263,36 @@ public final class HMFile {
 }
 
 public extension String {
-    /// 生成在沙盒Document文件夹中的路径
+    // MARK: - 沙盒路径拼接
+
+    /// 拼接为 Documents 目录下的路径（字符串本身作为相对路径/文件名）
     var hm_inDocumentPath: String? {
         guard let doc = HMFile.shared.documentPath else { return nil }
         return (doc as NSString).appendingPathComponent(self)
     }
 
-    /// 生成在沙盒Document文件夹中的URL
+    /// 拼接为 Documents 目录下的 URL
     var hm_inDocumentUrl: URL? {
         return HMFile.shared.documentUrl?.appendingPathComponent(self)
     }
 
-    /// 生成在沙盒Library/Caches文件夹中的路径
+    /// 拼接为 Library/Caches 目录下的路径
     var hm_inCachesPath: String? {
         guard let caches = HMFile.shared.cachesPath else { return nil }
         return (caches as NSString).appendingPathComponent(self)
     }
 
-    /// 生成在沙盒Library/Caches文件夹中的URL
+    /// 拼接为 Library/Caches 目录下的 URL
     var hm_inCachesUrl: URL? {
         return HMFile.shared.cachesUrl?.appendingPathComponent(self)
     }
 
-    /// 生成在沙盒根目录文件夹中的路径
+    /// 拼接为沙盒根目录下的路径
     var hm_inRootPath: String {
         return (HMFile.shared.rootPath as NSString).appendingPathComponent(self)
     }
 
-    /// 生成在沙盒临时文件夹中的路径
+    /// 拼接为临时目录下的路径
     var hm_inTempPath: String {
         // NSTemporaryDirectory()自带末尾"/"，用appendingPathComponent避免出现双斜杠
         return (HMFile.shared.tempPath as NSString).appendingPathComponent(self)

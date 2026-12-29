@@ -1,20 +1,23 @@
 //
-//  Ex_NSAttributedString.swift
+//  NSAttributedString.swift
 //  HMCoreKit
 //
+//  NSAttributedString 扩展：便利初始化、尺寸计算与样式设置
 //  Created by huimin on 2019/9/24.
 //  Copyright © 2019 huimin. All rights reserved.
 //
 
 import UIKit
 
-//MARK: - 便利初始化方法
 public extension NSAttributedString {
-    /// 便利初始化方法，字体大小/颜色
+    // MARK: - 便利初始化
+
+    /// 以指定字体和颜色创建富文本
+    ///
     /// - Parameters:
-    ///   - string: String
-    ///   - font: 字体
-    ///   - textColor: 文本颜色
+    ///   - string: 文本内容
+    ///   - font: 字体，默认系统 17pt
+    ///   - textColor: 文本颜色，默认黑色
     convenience init(string: String,
                      font: UIFont = .systemFont(ofSize: 17),
                      textColor: UIColor = .black) {
@@ -25,32 +28,32 @@ public extension NSAttributedString {
     }
 }
 
-// MARK: - 方法
-
 public extension NSAttributedString {
-    // MARK: - 计算富文本的高度
+    // MARK: - 尺寸计算
 
-    /// 计算文本的高度： 值会进行向上取整
+    /// 计算限制最大宽度时文本的高度（向上取整）
+    ///
     /// - Parameter maxWidth: 最大宽度
-    /// - Returns: 文本的高度
+    /// - Returns: 文本高度
     func hm_height(maxWidth: CGFloat) -> CGFloat {
         let h = boundingRect(with: .init(width: maxWidth, height: CGFloat.greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil).height
         return ceil(h)
     }
 
-    // MARK: - 计算富文本的宽度
-
-    /// 计算富文本的宽度；值会进行向上取整
+    /// 计算限制最大高度时文本的宽度（向上取整）
+    ///
     /// - Parameter maxHeight: 最大高度
-    /// - Returns: 文本的宽度
+    /// - Returns: 文本宽度
     func hm_width(maxHeight: CGFloat) -> CGFloat {
         let w = boundingRect(with: .init(width: CGFloat.greatestFiniteMagnitude, height: maxHeight), options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil).width
         return ceil(w)
     }
 
-    // MARK: - 添加下划线
+    // MARK: - 整体样式
 
-    /// 给文本添加下划线
+    /// 为全部文本添加单下划线
+    ///
+    /// - Returns: 添加样式后的新富文本，原对象不变
     func hm_underline() -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
         let range = (string as NSString).range(of: string)
@@ -58,9 +61,10 @@ public extension NSAttributedString {
         return copy
     }
 
-    // MARK: - 字体为斜体
-
-    /// 将文本字体设置为斜体（保留原有字体族与字号）
+    /// 将全部文本字体设置为斜体（保留原有字体族与字号，逐段处理不同字体）
+    ///
+    /// - Note: 原字体不支持斜体 trait 时，退回系统斜体并保留字号
+    /// - Returns: 添加样式后的新富文本，原对象不变
     func hm_italic() -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
         let fullRange = NSRange(location: 0, length: copy.length)
@@ -84,6 +88,9 @@ public extension NSAttributedString {
         return copy
     }
 
+    /// 为全部文本添加单删除线
+    ///
+    /// - Returns: 添加样式后的新富文本，原对象不变
     func hm_strikethrough() -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
         let range = (string as NSString).range(of: string)
@@ -93,10 +100,10 @@ public extension NSAttributedString {
         return copy
     }
 
-    // MARK: - 字体颜色
-
-    /// 设置文本字体的颜色
-    /// - Parameter color: 颜色
+    /// 设置全部文本的颜色
+    ///
+    /// - Parameter color: 文本颜色
+    /// - Returns: 添加样式后的新富文本，原对象不变
     func hm_color(_ color: UIColor) -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
         let range = (string as NSString).range(of: string)
@@ -104,13 +111,14 @@ public extension NSAttributedString {
         return copy
     }
 
-    // MARK: - 按照ranges，设置对应的attributes
+    // MARK: - 按 NSRange 设置样式
 
-    /// 按照NSRange数组，设置对应的文本attributes
+    /// 按 NSRange 数组为对应文本设置属性
+    ///
     /// - Parameters:
-    ///   - ranges: NSRange数组
-    ///   - attributes: [NSAttributedString.Key: Any]
-    /// - Returns: 新文本
+    ///   - ranges: NSRange 数组；`NSNotFound`、负数或越界的 range 会被跳过，不会抛异常
+    ///   - attributes: 需要设置的属性字典
+    /// - Returns: 添加样式后的新富文本，原对象不变
     func hm_addAttribute(ranges: [NSRange],
                          attributes: [NSAttributedString.Key: Any]) -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
@@ -122,14 +130,14 @@ public extension NSAttributedString {
         }
         return copy
     }
-    
-    // MARK: - 按照NSRange数组，设置对应文本的字体大小(默认nil)、颜色(默认nil)
-    /// 按照NSRange数组，设置对应文本的字体大小(默认nil)、颜色(默认nil)
+
+    /// 按 NSRange 数组为对应文本设置字体和颜色（传 `nil` 的属性不修改）
+    ///
     /// - Parameters:
-    ///   - ranges: NSRange数组
-    ///   - font: 字体，默认nil
-    ///   - textColor: 文本样式,默认nil
-    /// - Returns: 新文本
+    ///   - ranges: NSRange 数组，非法 range 会被跳过
+    ///   - font: 字体，默认 `nil` 表示不修改
+    ///   - textColor: 文本颜色，默认 `nil` 表示不修改
+    /// - Returns: 添加样式后的新富文本；两个属性都为 `nil` 时返回原对象
     func hm_addAttribute(ranges: [NSRange],
                          font: UIFont? = nil,
                          textColor: UIColor? = nil) -> NSAttributedString {
@@ -144,16 +152,15 @@ public extension NSAttributedString {
         guard !attributes.isEmpty else { return self }
         return hm_addAttribute(ranges: ranges, attributes: attributes)
     }
-    
-    
-    
-    // MARK: - 按照正则，设置对应的attributes
 
-    /// 按照正则，设置对应的attributes
+    // MARK: - 按正则设置样式
+
+    /// 按正则表达式为所有匹配文本设置属性
+    ///
     /// - Parameters:
-    ///   - regex: 正则表达式
-    ///   - attributes: [NSAttributedString.Key: Any]
-    /// - Returns: 新文本
+    ///   - regex: 正则表达式；非法正则不做任何修改
+    ///   - attributes: 需要设置的属性字典
+    /// - Returns: 添加样式后的新富文本，原对象不变
     func hm_addAttribute(regex: String,
                          attributes: [NSAttributedString.Key: Any]) -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
@@ -163,14 +170,14 @@ public extension NSAttributedString {
         }
         return copy
     }
-    
-    //MARK: - 按照正则，设置对应文本的字体大小(默认nil)、颜色(默认nil)
-    /// 按照正则，设置对应文本的字体大小(默认nil)、颜色(默认nil)
+
+    /// 按正则表达式为所有匹配文本设置字体和颜色（传 `nil` 的属性不修改）
+    ///
     /// - Parameters:
-    ///   - regex: 正则表达式
-    ///   - font: 字体，默认nil
-    ///   - textColor: 文本样式,默认nil
-    /// - Returns: 新文本
+    ///   - regex: 正则表达式；非法正则不做任何修改
+    ///   - font: 字体，默认 `nil` 表示不修改
+    ///   - textColor: 文本颜色，默认 `nil` 表示不修改
+    /// - Returns: 添加样式后的新富文本；两个属性都为 `nil` 时返回原对象
     func hm_addAttribute(regex: String,
                          font: UIFont? = nil,
                          textColor: UIColor? = nil) -> NSAttributedString {
