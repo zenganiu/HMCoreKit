@@ -145,32 +145,26 @@ public extension HMApp {
 
     // MARK: - 屏幕宽度
 
-    /// 屏幕宽度
+    /// 屏幕宽度（当前方向下的宽度，不再随方向互换；需要固定竖屏宽度请用 portraitWidth）
     static var screenWidth: CGFloat {
-        #if os(iOS)
-            if screenOrientation.isPortrait {
-                return UIScreen.main.bounds.size.width
-            } else {
-                return UIScreen.main.bounds.size.height
-            }
-        #elseif os(tvOS)
-            return UIScreen.main.bounds.size.width
-        #endif
+        return UIScreen.main.bounds.size.width
     }
 
     // MARK: - 屏幕高度
 
-    /// 屏幕高度
+    /// 屏幕高度（当前方向下的高度，不再随方向互换；需要固定竖屏高度请用 portraitHeight）
     static var screenHeight: CGFloat {
-        #if os(iOS)
-            if screenOrientation.isPortrait {
-                return UIScreen.main.bounds.size.height
-            } else {
-                return UIScreen.main.bounds.size.width
-            }
-        #elseif os(tvOS)
-            return UIScreen.main.bounds.size.height
-        #endif
+        return UIScreen.main.bounds.size.height
+    }
+
+    /// 竖屏宽度（无论当前方向，等价于旧版 screenWidth 的行为）
+    static var portraitWidth: CGFloat {
+        return min(UIScreen.main.bounds.size.width, UIScreen.main.bounds.size.height)
+    }
+
+    /// 竖屏高度（无论当前方向，等价于旧版 screenHeight 的行为）
+    static var portraitHeight: CGFloat {
+        return max(UIScreen.main.bounds.size.width, UIScreen.main.bounds.size.height)
     }
 
     /// 底部安全区高度（Home Indicator）
@@ -201,13 +195,9 @@ public extension HMApp {
 
     // MARK: - 不含状态栏屏幕高度
 
-    /// 不含状态栏屏幕高度
+    /// 不含状态栏屏幕高度（固定竖屏高度 - 状态栏高度）
     static var screenHeightWithoutStatusBar: CGFloat {
-        if screenOrientation.isPortrait {
-            return UIScreen.main.bounds.size.height - screenStatusBarHeight
-        } else {
-            return UIScreen.main.bounds.size.width - screenStatusBarHeight
-        }
+        return portraitHeight - screenStatusBarHeight
     }
 
     // MARK: - 当前地区
@@ -221,10 +211,16 @@ public extension HMApp {
     // MARK: - 系统截屏事件
 
     /// 系统截屏事件
+    ///
+    /// 返回观察者 token：不再需要监听时必须调用
+    /// `NotificationCenter.default.removeObserver(token)` 移除，
+    /// 否则闭包及其捕获对象会一直常驻，重复注册会导致一次截屏触发多次回调。
     /// - Parameter action: 回调闭包
-    static func detectScreenShot(_ action: @escaping () -> Void) {
+    /// - Returns: 观察者 token，用于移除监听
+    @discardableResult
+    static func detectScreenShot(_ action: @escaping () -> Void) -> NSObjectProtocol {
         let mainQueue = OperationQueue.main
-        _ = NotificationCenter.default.addObserver(forName: UIApplication.userDidTakeScreenshotNotification, object: nil, queue: mainQueue) { _ in
+        return NotificationCenter.default.addObserver(forName: UIApplication.userDidTakeScreenshotNotification, object: nil, queue: mainQueue) { _ in
             // executes after screenshot
             action()
         }

@@ -84,6 +84,8 @@ public extension UIImage {
     ///   - opaque: flag indicating whether the bitmap is opaque.
     /// - Returns: optional scaled UIImage (if applicable).
     func hm_scaled(toHeight: CGFloat, opaque: Bool = false) -> UIImage? {
+        // 原图为空或目标值非法时直接返回 nil，避免除零后尺寸变 inf 导致创建上下文异常
+        guard self.size.width > 0, self.size.height > 0, toHeight > 0, toHeight.isFinite else { return nil }
         let scale = toHeight / self.size.height
         let newWidth = self.size.width * scale
         UIGraphicsBeginImageContextWithOptions(CGSize(width: newWidth, height: toHeight), opaque, self.scale)
@@ -100,6 +102,7 @@ public extension UIImage {
     ///   - opaque: flag indicating whether the bitmap is opaque.
     /// - Returns: optional scaled UIImage (if applicable).
     func hm_scaled(toWidth: CGFloat, opaque: Bool = false) -> UIImage? {
+        guard self.size.width > 0, self.size.height > 0, toWidth > 0, toWidth.isFinite else { return nil }
         let scale = toWidth / self.size.width
         let newHeight = self.size.height * scale
         UIGraphicsBeginImageContextWithOptions(CGSize(width: toWidth, height: newHeight), opaque, self.scale)
@@ -125,16 +128,18 @@ public extension UIImage {
                                      y: destRect.origin.y.rounded(),
                                      width: destRect.width.rounded(),
                                      height: destRect.height.rounded())
-        UIGraphicsBeginImageContext(roundedDestRect.size)
+        // 用原图 scale，避免 Retina 屏旋转后模糊；defer 保证任何路径都关闭上下文
+        UIGraphicsBeginImageContextWithOptions(roundedDestRect.size, false, self.scale)
+        defer {
+            UIGraphicsEndImageContext()
+        }
         guard let contextRef = UIGraphicsGetCurrentContext() else { return nil }
         contextRef.translateBy(x: roundedDestRect.width / 2, y: roundedDestRect.height / 2)
         contextRef.rotate(by: radians)
         self.draw(in: CGRect(origin: CGPoint(x: -self.size.width / 2,
                                              y: -self.size.height / 2),
                              size: self.size))
-        let newImage = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return newImage
+        return UIGraphicsGetImageFromCurrentImageContext()
     }
 
     // MARK: -图片旋转
@@ -148,16 +153,17 @@ public extension UIImage {
                                      y: destRect.origin.y.rounded(),
                                      width: destRect.width.rounded(),
                                      height: destRect.height.rounded())
-        UIGraphicsBeginImageContext(roundedDestRect.size)
+        UIGraphicsBeginImageContextWithOptions(roundedDestRect.size, false, self.scale)
+        defer {
+            UIGraphicsEndImageContext()
+        }
         guard let contextRef = UIGraphicsGetCurrentContext() else { return nil }
         contextRef.translateBy(x: roundedDestRect.width / 2, y: roundedDestRect.height / 2)
         contextRef.rotate(by: radians)
         self.draw(in: CGRect(origin: CGPoint(x: -self.size.width / 2,
                                              y: -self.size.height / 2),
                              size: self.size))
-        let newImage = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return newImage
+        return UIGraphicsGetImageFromCurrentImageContext()
     }
 
     // MARK: -设置图片填充色

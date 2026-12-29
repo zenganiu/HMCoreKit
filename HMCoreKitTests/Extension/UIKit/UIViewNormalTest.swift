@@ -151,4 +151,11 @@ final class UIViewNormalTest: XCTestCase {
         XCTAssertEqual(view.contentHuggingPriority(for: .vertical), UILayoutPriority(250))
         XCTAssertEqual(view.contentCompressionResistancePriority(for: .vertical), UILayoutPriority(250))
     }
+
+    // MARK: - hm_loadNib
+
+    func testLoadNib_missingNib_returnsNil() {
+        // nib 资源不存在时应返回 nil，而不是 fatalError
+        XCTAssertNil(UIView.hm_loadNib())
+    }
 }

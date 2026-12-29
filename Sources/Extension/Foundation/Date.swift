@@ -8,6 +8,28 @@
 
 import Foundation
 
+/// DateFormatter 缓存：创建成本高，列表等高频场景复用。
+/// 缓存字典加锁；NSDateFormatter 本身在 iOS 7+ 线程安全，可共享实例。
+enum HMDateFormatterPool {
+    private static var formatters: [String: DateFormatter] = [:]
+    private static let lock = NSLock()
+
+    static func formatter(format: String, timeZone: TimeZone? = nil) -> DateFormatter {
+        let key = format + "|" + (timeZone?.identifier ?? "current")
+        lock.lock()
+        defer { lock.unlock() }
+        if let cached = formatters[key] { return cached }
+        let formatter = DateFormatter()
+        // 固定格式必须用en_US_POSIX，避免用户地区/历法设置影响解析
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = format
+        if let timeZone = timeZone {
+            formatter.timeZone = timeZone
+        }
+        formatters[key] = formatter
+        return formatter
+    }
+}
 
 // MARK: - 属性
 
@@ -95,10 +117,8 @@ public extension Date {
     /// Date().iso8601String -> "2017-01-12T14:51:29.574Z"
     var hm_iso8601String: String {
         // https://github.com/justinmakaila/NSDate-ISO-8601/blob/master/NSDateISO8601.swift
-        let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        dateFormatter.timeZone = TimeZone(abbreviation: "GMT")
-        dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS"
+        let dateFormatter = HMDateFormatterPool.formatter(format: "yyyy-MM-dd'T'HH:mm:ss.SSS",
+                                                          timeZone: TimeZone(abbreviation: "GMT"))
         return dateFormatter.string(from: self).appending("Z")
     }
 
@@ -288,11 +308,7 @@ public extension Date {
     /// 转换成字符串时间
     /// - Parameter format: 时间格式（yyyy为日历年；勿用YYYY，那是周年份，跨年会出错）
     func hm_toString(format: String = "yyyy-MM-dd HH:mm:ss") -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = format
-        let timeStr = formatter.string(from: self)
-        return timeStr
+        return HMDateFormatterPool.formatter(format: format).string(from: self)
     }
 
     // MARK: - 毫秒级时间戳

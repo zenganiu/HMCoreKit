@@ -8,34 +8,10 @@
 
 import Foundation
 
-// MARK: -数组比较
-
-public func == <T: Equatable>(lhs: [T]?, rhs: [T]?) -> Bool {
-    switch (lhs, rhs) {
-    case let (lhs?, rhs?):
-        return lhs == rhs
-    case (.none, .none):
-        return true
-    default:
-        return false
-    }
-}
-
-// MARK: -可选值比较
-
-/// 可选值比较
-/// - Parameter lhs: 左值
-/// - Parameter rhs: 右值
-public func == <T: Equatable>(lhs: T?, rhs: T?) -> Bool {
-    switch (lhs, rhs) {
-    case let (lhs?, rhs?):
-        return lhs == rhs
-    case (.none, .none):
-        return true
-    default:
-        return false
-    }
-}
+// MARK: - NSAttributedString 拼接
+// 注：此前定义的全局 == <T: Equatable>(T?, T?) 与 [T]? 重载已移除，
+// 它们与 Swift 标准库 Optional 的 == 重复且互相竞争，会接管整个工程的可选值比较。
+// 标准库本身已支持可选值与可选数组的 == 比较（nil == nil 为 true）。
 
 public func + (left: NSAttributedString, right: NSAttributedString) -> NSAttributedString {
     let ns = NSMutableAttributedString(attributedString: left)

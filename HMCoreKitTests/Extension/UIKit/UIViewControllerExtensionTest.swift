@@ -257,10 +257,10 @@ final class UIViewControllerExtensionTest: XCTestCase {
         XCTAssertEqual(popover.preferredContentSize, .zero)
     }
 
-    func testAdaptivePresentationStyle_isPopover() {
+    func testPlainViewController_doesNotConformToPopoverDelegate() {
+        // 全局 @retroactive 协议扩展已移除：普通 VC 不再被强加 popover delegate 行为
         let vc = UIViewController()
-        let controller = UIPresentationController(presentedViewController: vc, presenting: nil)
-        XCTAssertEqual(vc.adaptivePresentationStyle(for: controller, traitCollection: UITraitCollection()),
-                       .popover)
+        XCTAssertFalse(vc is UIPopoverPresentationControllerDelegate)
+        XCTAssertFalse(vc.responds(to: #selector(UIPopoverPresentationControllerDelegate.adaptivePresentationStyle(for:traitCollection:))))
     }
 }

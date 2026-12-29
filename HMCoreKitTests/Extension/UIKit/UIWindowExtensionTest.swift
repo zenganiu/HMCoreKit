@@ -24,13 +24,14 @@ final class UIWindowExtensionTest: XCTestCase {
         XCTAssertTrue(window.rootViewController === newVC)
     }
 
-    func testSwitchRootVC_setsFlipHorizontalTransitionStyle() {
+    func testSwitchRootVC_doesNotModifyModalTransitionStyle() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         let newVC = UIViewController()
 
         window.hm_switchRootVC(rootVC: newVC, options: .transitionCrossDissolve)
 
-        XCTAssertEqual(newVC.modalTransitionStyle, .flipHorizontal)
+        // 切换根控制器不应附带修改 modalTransitionStyle（保持系统默认值）
+        XCTAssertEqual(newVC.modalTransitionStyle, .coverVertical)
     }
 
     func testSwitchRootVC_customOptions_replacesRootViewController() {

@@ -18,8 +18,9 @@ public extension UITableView {
 
     // MARK: - TableView指定分区是否为空
 
-    /// TableView指定分区是否为空
+    /// TableView指定分区是否为空（section 越界时视为空，避免 UIKit 抛异常）
     func hm_isEmpty(section: Int) -> Bool {
+        guard section >= 0, section < self.numberOfSections else { return true }
         return self.numberOfRows(inSection: section) == 0
     }
 
@@ -72,16 +73,23 @@ public extension UITableView {
 
     // MARK: - 加载分区数据
 
-    /// 加载分区数据
+    /// 加载分区数据（自动过滤越界的 section）
     func hm_reload(sections: Int..., with: UITableView.RowAnimation) {
-        self.reloadSections(IndexSet(sections), with: with)
+        let valid = sections.filter { $0 >= 0 && $0 < self.numberOfSections }
+        guard !valid.isEmpty else { return }
+        self.reloadSections(IndexSet(valid), with: with)
     }
 
     // MARK: - 加载某一行数据
 
-    /// 加载某一行数据
+    /// 加载某一行数据（自动过滤越界的 IndexPath）
     func hm_reload(row: IndexPath..., with: UITableView.RowAnimation) {
-        self.reloadRows(at: row, with: with)
+        let valid = row.filter {
+            $0.section >= 0 && $0.section < self.numberOfSections
+                && $0.row >= 0 && $0.row < self.numberOfRows(inSection: $0.section)
+        }
+        guard !valid.isEmpty else { return }
+        self.reloadRows(at: valid, with: with)
     }
 }
 
@@ -132,8 +140,9 @@ public extension UITableView {
     func hm_dequeueReusableCell<T: UITableViewCell>(cellClass: T.Type, indexPath: IndexPath) -> T {
         if let cell = self.dequeueReusableCell(withIdentifier: T.hm_className, for: indexPath) as? T {
             return cell
-        } else {
-            return T()
         }
+        // 未注册或类型不匹配时静默返回新 cell 会让布局异常难以排查，Debug 下直接断言暴露
+        assertionFailure("HMCoreKit: \(T.hm_className) dequeue 失败，请先调用 hm_registerCellClass/hm_registerCellNib 注册")
+        return T()
     }
 }

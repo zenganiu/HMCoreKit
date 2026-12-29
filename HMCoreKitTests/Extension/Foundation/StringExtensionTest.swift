@@ -195,6 +195,14 @@ final class StringExtensionTest: XCTestCase {
         XCTAssertEqual(encoded.hm_urlDecoded, "a b")
     }
 
+    func testUrlEncoded_queryReservedCharacters_areEscaped() {
+        // query 参数值中的 & = + ? 必须编码，否则会破坏参数结构
+        let encoded = "a=1&b=2".hm_urlEncoded
+        XCTAssertFalse(encoded.contains("&"))
+        XCTAssertFalse(encoded.contains("="))
+        XCTAssertEqual(encoded.hm_urlDecoded, "a=1&b=2")
+    }
+
     func testUrlDecoded_plainString_keepsOriginal() {
         XCTAssertEqual("abc".hm_urlDecoded, "abc")
     }

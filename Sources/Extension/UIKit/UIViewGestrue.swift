@@ -19,8 +19,8 @@ public extension UIView {
         addGestureRecognizer(tap)
         isUserInteractionEnabled = true
     }
-    //MARK:- 添加点击手势(闭包)；避免引用循环
-    /// 添加点击手势 (使用[weak self] 避免引用循环)
+    //MARK:- 添加点击手势(闭包)
+    /// 添加点击手势（闭包）；注意：view 会持有手势，手势持有闭包，闭包内引用 view/控制器时请使用 [weak self] 避免循环引用
     /// - Parameter tapNumber: 点击次数
     /// - Parameter action: 响应回调
     func hm_addTapGesture(tapNumber: Int = 1, action: ((UITapGestureRecognizer) -> Void)?) {
@@ -39,8 +39,8 @@ public extension UIView {
         addGestureRecognizer(swipe)
         isUserInteractionEnabled = true
     }
-    //MARK:- 添加轻扫手势(闭包)；避免引用循环
-    /// 添加轻扫手势(闭包)；避免引用循环
+    //MARK:- 添加轻扫手势(闭包)
+    /// 添加轻扫手势（闭包）；闭包内引用 view/控制器时请使用 [weak self] 避免循环引用
     func hm_addSwipeGesture(direction: UISwipeGestureRecognizer.Direction, numberOfTouches: Int = 1, action: ((UISwipeGestureRecognizer) -> Void)?) {
         let swipe = BlockSwipe(direction: direction, fingerCount: numberOfTouches, action: action)
         addGestureRecognizer(swipe)
@@ -53,8 +53,8 @@ public extension UIView {
         addGestureRecognizer(pan)
         isUserInteractionEnabled = true
     }
-    //MARK:- 添加拖动手势(闭包)；避免引用循环
-    /// 添加拖动手势(闭包)；避免引用循环
+    //MARK:- 添加拖动手势(闭包)
+    /// 添加拖动手势（闭包）；闭包内引用 view/控制器时请使用 [weak self] 避免循环引用
     func hm_addPanGesture(action: ((UIPanGestureRecognizer) -> Void)?) {
         let pan = BlockPan(action: action)
         addGestureRecognizer(pan)
@@ -71,7 +71,7 @@ public extension UIView {
     #endif
     #if os(iOS)
     //MARK:- 添加捏合手势(闭包)；避免引用循环
-    /// 添加捏合手势(闭包)；避免引用循环
+    /// 添加捏合手势（闭包）；闭包内引用 view/控制器时请使用 [weak self] 避免循环引用
     func hm_addPinchGesture(action: ((UIPinchGestureRecognizer) -> Void)?) {
         let pinch = BlockPinch(action: action)
         addGestureRecognizer(pinch)
@@ -85,8 +85,8 @@ public extension UIView {
         addGestureRecognizer(longPress)
         isUserInteractionEnabled = true
     }
-    //MARK:- 添加长按手势（闭包）；避免引用循环
-    /// 添加长按手势（闭包）；避免引用循环
+    //MARK:- 添加长按手势（闭包）
+    /// 添加长按手势（闭包）；闭包内引用 view/控制器时请使用 [weak self] 避免循环引用；默认长按时长见 BlockLongPress
     func hm_addLongPressGesture(action: ((UILongPressGestureRecognizer) -> Void)?) {
         let longPress = BlockLongPress(action: action)
         addGestureRecognizer(longPress)

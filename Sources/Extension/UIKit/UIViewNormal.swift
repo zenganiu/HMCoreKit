@@ -43,18 +43,20 @@ public extension UIView {
 public extension UIView {
     // MARK: - 从nib加载视图
 
-    /// 从nib加载视图
-    class func hm_loadNib() -> Self {
+    /// 从nib加载视图；nib 不存在或其中没有对应类型的视图时返回 nil，不再 fatalError
+    class func hm_loadNib() -> Self? {
         return hm_loadNib(self)
     }
 
-    private class func hm_loadNib<T: UIView>(_ viewType: T.Type) -> T {
+    private class func hm_loadNib<T: UIView>(_ viewType: T.Type) -> T? {
         let className = viewType.hm_className
-        guard let objects = Bundle(for: viewType).loadNibNamed(className, owner: nil, options: nil),
-              let view = objects.first(where: { $0 is T }) as? T else {
-            fatalError("HMCoreKit: 未找到名为 \(className) 的nib，或其中不存在 \(className) 类型的视图")
+        let bundle = Bundle(for: viewType)
+        // nib 缺失时 loadNibNamed 会抛异常，先检查资源是否存在
+        guard bundle.path(forResource: className, ofType: "nib") != nil,
+              let objects = bundle.loadNibNamed(className, owner: nil, options: nil) else {
+            return nil
         }
-        return view
+        return objects.first(where: { $0 is T }) as? T
     }
 }
 

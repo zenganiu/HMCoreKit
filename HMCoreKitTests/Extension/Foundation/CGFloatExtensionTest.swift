@@ -103,4 +103,23 @@ final class CGFloatExtensionTest: XCTestCase {
         XCTAssertGreaterThanOrEqual(value, 0)
         XCTAssertLessThanOrEqual(value, 1)
     }
+
+    // MARK: - hm_random / 安全转换
+
+    func testRandom_withinUnitInterval() {
+        // 修复前实现恒约等于 0，这里验证确实能产生 (0,1) 内的随机值
+        var hasNonZero = false
+        for _ in 0 ..< 100 {
+            let value = CGFloat.hm_random()
+            XCTAssertTrue(value >= 0 && value < 1)
+            if value > 0 { hasNonZero = true }
+        }
+        XCTAssertTrue(hasNonZero)
+    }
+
+    func testIntOrNil() {
+        XCTAssertEqual(CGFloat(2.9).hm_intOrNil, 2)
+        XCTAssertNil(CGFloat.nan.hm_intOrNil)
+        XCTAssertNil(CGFloat.infinity.hm_intOrNil)
+    }
 }

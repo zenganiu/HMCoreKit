@@ -71,9 +71,14 @@ final class HMAppTest: XCTestCase {
                        .unknown].contains(orientation))
     }
 
-    func testScreenWidthAndHeight_areNonNegative() {
-        XCTAssertGreaterThanOrEqual(HMApp.screenWidth, 0)
-        XCTAssertGreaterThanOrEqual(HMApp.screenHeight, 0)
+    func testScreenWidthAndHeight_matchScreenBounds() {
+        XCTAssertEqual(HMApp.screenWidth, UIScreen.main.bounds.size.width)
+        XCTAssertEqual(HMApp.screenHeight, UIScreen.main.bounds.size.height)
+    }
+
+    func testPortraitSize_isMinMaxOfScreenBounds() {
+        XCTAssertEqual(HMApp.portraitWidth, min(HMApp.screenWidth, HMApp.screenHeight))
+        XCTAssertEqual(HMApp.portraitHeight, max(HMApp.screenWidth, HMApp.screenHeight))
     }
 
     func testSafeAreaAndStatusBarHeights_areNonNegative() {
@@ -97,8 +102,12 @@ final class HMAppTest: XCTestCase {
 
     func testDetectScreenShot_invokesActionOnNotification() {
         let exp = expectation(description: "截屏通知回调")
-        HMApp.detectScreenShot {
+        let token = HMApp.detectScreenShot {
             exp.fulfill()
+        }
+        defer {
+            // 监听用完必须移除，避免闭包常驻与重复回调
+            NotificationCenter.default.removeObserver(token)
         }
 
         NotificationCenter.default.post(name: UIApplication.userDidTakeScreenshotNotification, object: nil)

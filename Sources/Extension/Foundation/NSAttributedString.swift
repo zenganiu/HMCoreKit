@@ -64,6 +64,8 @@ public extension NSAttributedString {
     func hm_italic() -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
         let fullRange = NSRange(location: 0, length: copy.length)
+        // 先收集再统一写入：官方不建议在 enumerateAttribute 枚举过程中修改同一对象的属性
+        var pendingFonts: [(range: NSRange, font: UIFont)] = []
         copy.enumerateAttribute(.font, in: fullRange, options: []) { value, range, _ in
             let baseFont = (value as? UIFont) ?? UIFont.systemFont(ofSize: UIFont.systemFontSize)
             let traits = baseFont.fontDescriptor.symbolicTraits.union(.traitItalic)
@@ -74,7 +76,10 @@ public extension NSAttributedString {
                 // 该字体不支持斜体trait时，退回系统斜体但保留字号
                 newFont = UIFont.italicSystemFont(ofSize: baseFont.pointSize)
             }
-            copy.addAttribute(.font, value: newFont, range: range)
+            pendingFonts.append((range, newFont))
+        }
+        for item in pendingFonts {
+            copy.addAttribute(.font, value: item.font, range: item.range)
         }
         return copy
     }
@@ -110,6 +115,9 @@ public extension NSAttributedString {
                          attributes: [NSAttributedString.Key: Any]) -> NSAttributedString {
         guard let copy = self.mutableCopy() as? NSMutableAttributedString else { return self }
         for range in ranges {
+            // 越界 range 会抛 NSRangeException 直接崩溃，这里过滤非法值
+            guard range.location != NSNotFound, range.location >= 0, range.length >= 0,
+                  NSMaxRange(range) <= copy.length else { continue }
             copy.addAttributes(attributes, range: range)
         }
         return copy

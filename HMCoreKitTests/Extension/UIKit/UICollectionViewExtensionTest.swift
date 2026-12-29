@@ -113,16 +113,6 @@ final class UICollectionViewExtensionTest: XCTestCase {
 
     // MARK: - hm_dequeueReusableCell(cellClass:indexPath:)
 
-    func testDequeueReusableCell_withoutRegistration_returnsFallbackInstance() {
-        let collectionView = makeCollectionView(withDataSource: false)
-
-        // 未注册时 dequeue 返回 nil，实现会回退到 T()
-        let cell = collectionView.hm_dequeueReusableCell(cellClass: HMTestCollectionCell.self,
-                                                        indexPath: IndexPath(item: 0, section: 0))
-
-        XCTAssertTrue(cell is HMTestCollectionCell)
-    }
-
     func testDequeueReusableCell_registered_returnsReusedCell() {
         let collectionView = makeCollectionView()
 

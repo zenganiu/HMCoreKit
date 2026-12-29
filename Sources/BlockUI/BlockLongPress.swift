@@ -18,11 +18,15 @@ open class BlockLongPress: UILongPressGestureRecognizer {
         super.init(target: target, action: action)
     }
 
-    public convenience init(action: ((UILongPressGestureRecognizer) -> Void)?) {
+    /// - Parameters:
+    ///   - minimumPressDuration: 长按时长（秒），默认保持历史行为的 2 秒；系统默认为 0.5，按需传入
+    ///   - action: 长按事件闭包（仅在 .began 时回调一次）
+    public convenience init(minimumPressDuration: TimeInterval = 2,
+                            action: ((UILongPressGestureRecognizer) -> Void)?) {
         self.init()
         longPressAction = action
         addTarget(self, action: #selector(BlockLongPress.didLongPressed(_:)))
-        minimumPressDuration = 2
+        self.minimumPressDuration = minimumPressDuration
     }
 
     @objc public func didLongPressed(_ longPress: UILongPressGestureRecognizer) {

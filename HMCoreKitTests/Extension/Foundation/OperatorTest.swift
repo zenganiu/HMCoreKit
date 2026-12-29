@@ -11,7 +11,7 @@ import UIKit
 
 final class OperatorTest: XCTestCase {
 
-    // MARK: - 数组比较
+    // MARK: - 可选数组比较（HMCoreKit 自定义 == 已移除，以下为标准库行为）
 
     func testArrayEqual_bothValues() {
         let lhs: [Int]? = [1, 2]
@@ -39,7 +39,7 @@ final class OperatorTest: XCTestCase {
         XCTAssertFalse(lhs == rhs)
     }
 
-    // MARK: - 可选值比较
+    // MARK: - 可选值比较（标准库行为）
 
     func testOptionalEqual_bothValues() {
         let lhs: String? = "a"

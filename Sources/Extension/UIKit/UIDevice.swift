@@ -63,10 +63,12 @@ public extension UIDevice {
 
     // MARK: - 设备系统语言,默认为en
 
-    /// 设备系统语言,默认为en
+    /// 设备系统语言（用户首选语言，如 zh-Hans-CN、en-US），取不到时默认为 en
     /// - Returns: 系统语言
     static func hm_deviceLanguage() -> String {
-        return Bundle.main.preferredLocalizations[0]
+        // Bundle.main.preferredLocalizations 是 App 的可用语言且可能为空数组，
+        // 设备系统语言应取 Locale.preferredLanguages
+        return Locale.preferredLanguages.first ?? "en"
     }
 
     // MARK: - 设备名称

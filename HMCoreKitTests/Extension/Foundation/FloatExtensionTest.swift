@@ -32,4 +32,13 @@ final class FloatExtensionTest: XCTestCase {
     func testHmCGFloat() {
         XCTAssertEqual(Float(2.5).hm_cgFloat, CGFloat(2.5))
     }
+
+    // MARK: - 安全转换
+
+    func testIntOrNil() {
+        XCTAssertEqual(Float(3.9).hm_intOrNil, 3)
+        XCTAssertNil(Float.nan.hm_intOrNil)
+        XCTAssertNil(Float.infinity.hm_intOrNil)
+        XCTAssertNil(Float(1e30).hm_intOrNil)
+    }
 }

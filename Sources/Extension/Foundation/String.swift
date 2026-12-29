@@ -223,9 +223,12 @@ public extension String {
 
     // MARK: - URL编码
 
-    /// URL编码
+    /// URL编码（适用于 query 参数值：& = + ? 等保留字符也会被编码；编码失败时返回原字符串）
     var hm_urlEncoded: String {
-        return self.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed)!
+        // .urlHostAllowed 不会编码 &、=、+，直接用于 query 值会破坏参数结构
+        var allowed = CharacterSet.urlQueryAllowed
+        allowed.remove(charactersIn: "&=+?")
+        return self.addingPercentEncoding(withAllowedCharacters: allowed) ?? self
     }
 
     // MARK: - 转换为NSAttributedString
@@ -311,12 +314,7 @@ public extension String {
     /// - Parameter format: 格式化样式  默认yyyy-MM-dd HH:mm:ss
     /// - Returns: Date
     func hm_toDate(format: String = "yyyy-MM-dd HH:mm:ss") -> Date? {
-        let formatter = DateFormatter()
-        formatter.dateFormat = format
-        // 固定格式必须用en_US_POSIX，避免用户地区/历法设置影响解析
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        let date = formatter.date(from: self)
-        return date
+        return HMDateFormatterPool.formatter(format: format).date(from: self)
     }
 
     // MARK: - md5加密

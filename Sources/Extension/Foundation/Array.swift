@@ -92,14 +92,31 @@ public extension Array where Element: Equatable {
 
     // MARK: - 去除相同元素,返回唯一元素集
 
-    /// 去除相同元素,返回唯一元素集
+    /// 去除相同元素,返回唯一元素集（保持原有顺序）
     /// let b = [1,2,2,3,3].unique   [1,2,3]
     func hm_unique() -> Array {
-        return reduce([]) { $0.contains($1) ? $0 : $0 + [$1] }
+        // 原实现 reduce + $0 + [$1] 每次都会复制整个结果数组，改为原地 append
+        var result = [Element]()
+        for element in self where !result.contains(element) {
+            result.append(element)
+        }
+        return result
     }
 }
 
 public extension Array where Element: Hashable {
+    /// 去除相同元素（Hashable 特化，用 Set 判重，O(n)）
+    func hm_unique() -> Array {
+        var seen = Set<Element>()
+        var result = [Element]()
+        for element in self where seen.insert(element).inserted {
+            result.append(element)
+        }
+        return result
+    }
+}
+
+public extension Array where Element: Equatable {
     
     /// 获取指定元素后的一个元素
     /// - Parameter item: 指定元素

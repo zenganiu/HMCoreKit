@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AAF945295F8C0B7BCF53D23C /* UIStoryboardExtensionTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8089A97ABE8AA67636FBEEC4 /* UIStoryboardExtensionTest.swift */; };
 		6DCF732429140BF80FB9ED9D /* HMAppEnvironmentTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E85C21A6FAF68E866469D420 /* HMAppEnvironmentTest.swift */; };
 		CDF49380E06FC5660B213786 /* HMAppTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC9D38A434EE54116CB9B04 /* HMAppTest.swift */; };
 		084032862DA30DFC19758904 /* HMFileTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF1CAEBFE51AA03C6D2F1C4 /* HMFileTest.swift */; };
@@ -126,6 +127,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		8089A97ABE8AA67636FBEEC4 /* UIStoryboardExtensionTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIStoryboardExtensionTest.swift; sourceTree = "<group>"; };
 		E85C21A6FAF68E866469D420 /* HMAppEnvironmentTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HMAppEnvironmentTest.swift; sourceTree = "<group>"; };
 		BBC9D38A434EE54116CB9B04 /* HMAppTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HMAppTest.swift; sourceTree = "<group>"; };
 		1FF1CAEBFE51AA03C6D2F1C4 /* HMFileTest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HMFileTest.swift; sourceTree = "<group>"; };
@@ -445,6 +447,7 @@
 		F1A306420B1E995ACE71BE44 /* UIKit */ = {
 			isa = PBXGroup;
 			children = (
+				8089A97ABE8AA67636FBEEC4 /* UIStoryboardExtensionTest.swift */,
 				8BEDB8F9F5A26B5DE0C374FB /* UIAlertControllerExtensionTest.swift */,
 				31CB62C389E7C7C3828B5D3D /* UICollectionViewExtensionTest.swift */,
 				903CDC120F885BAA293637BF /* UIEdgeInsetsExtensionTest.swift */,
@@ -655,6 +658,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AAF945295F8C0B7BCF53D23C /* UIStoryboardExtensionTest.swift in Sources */,
 				6DCF732429140BF80FB9ED9D /* HMAppEnvironmentTest.swift in Sources */,
 				CDF49380E06FC5660B213786 /* HMAppTest.swift in Sources */,
 				084032862DA30DFC19758904 /* HMFileTest.swift in Sources */,

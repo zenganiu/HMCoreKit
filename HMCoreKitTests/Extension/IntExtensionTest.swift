@@ -89,4 +89,18 @@ final class IntExtensionTest: XCTestCase {
     func testDigitsCount_negative_ignoresSign() {
         XCTAssertEqual((-456).hm_digitsCount, 3)
     }
+
+    // MARK: - 边界与安全转换
+
+    func testDigits_intMin_doesNotCrash() {
+        // Swift.abs(Int.min) 会溢出，实现必须用 magnitude
+        XCTAssertEqual(Int.min.hm_digits, [9, 2, 2, 3, 3, 7, 2, 0, 3, 6, 8, 5, 4, 7, 7, 5, 8, 0, 8])
+        XCTAssertEqual(Int.min.hm_digitsCount, 19)
+    }
+
+    func testUIntOrNil() {
+        XCTAssertEqual(5.hm_uIntOrNil, 5)
+        XCTAssertEqual(0.hm_uIntOrNil, 0)
+        XCTAssertNil((-1).hm_uIntOrNil)
+    }
 }

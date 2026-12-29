@@ -141,15 +141,6 @@ final class UITableViewExtensionTest: XCTestCase {
         tableView.hm_registerCellNib(HMTestTableCell.self)
     }
 
-    func testDequeueReusableCell_withoutRegistration_returnsFallbackInstance() {
-        let tableView = makeTableView(withDataSource: false)
-
-        let cell = tableView.hm_dequeueReusableCell(cellClass: HMTestTableCell.self,
-                                                   indexPath: IndexPath(row: 0, section: 0))
-
-        XCTAssertTrue(cell is HMTestTableCell)
-    }
-
     // MARK: - 表头表尾注册
 
     func testRegisterHeaderFooterViewClass_dequeuesByClassName() {

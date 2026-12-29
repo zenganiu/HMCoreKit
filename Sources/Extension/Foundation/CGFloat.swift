@@ -63,7 +63,8 @@ public extension CGFloat {
 
     // MARK: - 转换为整型
 
-    /// 转换为整型
+    /// 转换为整型（截断小数）
+    /// - Note: NaN、Infinity 或超出 Int 表示范围时会触发运行时错误，不确定输入请使用 hm_intOrNil
     var hm_int: Int {
         return Int(self)
     }
@@ -87,8 +88,14 @@ public extension CGFloat {
 public extension CGFloat {
     // MARK: - 随机数
 
-    /// 随机数
+    /// 随机数，范围 [0, 1)
     static func hm_random() -> CGFloat {
-        return CGFloat(Float(arc4random()) / Float.greatestFiniteMagnitude)
+        return CGFloat(Float(arc4random()) / Float(UInt32.max))
+    }
+
+    /// 转换为整型（截断小数）
+    /// - Note: NaN、Infinity 或超出 Int 表示范围时会触发运行时错误，不确定输入请使用 hm_intOrNil
+    var hm_intOrNil: Int? {
+        Double(self).hm_intOrNil
     }
 }

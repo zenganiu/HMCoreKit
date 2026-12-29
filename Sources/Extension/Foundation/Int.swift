@@ -28,8 +28,14 @@ public extension Int {
     // MARK: - 转换成无符号整型
 
     /// UInt
+    /// - Note: 负数会触发运行时错误，不确定输入请使用 hm_uIntOrNil
     var hm_uInt: UInt {
         return UInt(self)
+    }
+
+    /// 安全转换为 UInt，负数或无法表示时返回 nil
+    var hm_uIntOrNil: UInt? {
+        return UInt(exactly: self)
     }
 
     /// Double
@@ -55,10 +61,10 @@ public extension Int {
     var hm_digits: [Int] {
         guard self != 0 else { return [0] }
         var digits = [Int]()
-        var number = Swift.abs(self)
+        // 用 magnitude 而不是 abs：Swift.abs(Int.min) 会溢出崩溃
+        var number = self.magnitude
         while number != 0 {
-            let xNumber = number % 10
-            digits.append(xNumber)
+            digits.append(Int(number % 10))
             number /= 10
         }
         digits.reverse()
@@ -67,10 +73,8 @@ public extension Int {
 
     // MARK: - 位数
 
-    /// 位数
+    /// 位数（不含负号；Int.min 也安全）
     var hm_digitsCount: Int {
-        guard self != 0 else { return 1 }
-        let number = Swift.abs(self).hm_double
-        return Int(log10(number) + 1)
+        return hm_digits.count
     }
 }

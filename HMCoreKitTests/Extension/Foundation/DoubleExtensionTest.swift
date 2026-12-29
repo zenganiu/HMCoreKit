@@ -38,4 +38,22 @@ final class DoubleExtensionTest: XCTestCase {
     func testHmCGFloat() {
         XCTAssertEqual(Double(3.25).hm_cgFloat, CGFloat(3.25))
     }
+
+    // MARK: - 安全转换
+
+    func testIntOrNil() {
+        XCTAssertEqual(1.9.hm_intOrNil, 1)
+        XCTAssertEqual((-1.9).hm_intOrNil, -1)
+        XCTAssertNil(Double.nan.hm_intOrNil)
+        XCTAssertNil(Double.infinity.hm_intOrNil)
+        XCTAssertNil(1e30.hm_intOrNil)
+    }
+
+    func testUInt64OrNil() {
+        XCTAssertEqual(42.9.hm_uint64OrNil, 42)
+        XCTAssertEqual(0.0.hm_uint64OrNil, 0)
+        XCTAssertNil((-1.0).hm_uint64OrNil)
+        XCTAssertNil(Double.nan.hm_uint64OrNil)
+        XCTAssertNil(Double.infinity.hm_uint64OrNil)
+    }
 }

@@ -30,7 +30,8 @@ open class BlockBarButtonItem: UIBarButtonItem {
     }
 
     required public init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        // storyboard/xib 场景不支持闭包初始化，与系统同类组件保持一致行为
+        fatalError("BlockBarButtonItem 不支持 init(coder:)，请使用 init(title:style:action:) 或 init(image:style:action:)")
     }
 
     @objc private func tap(sender: UIBarButtonItem) {

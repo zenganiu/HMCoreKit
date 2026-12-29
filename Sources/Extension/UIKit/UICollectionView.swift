@@ -69,8 +69,9 @@ public extension UICollectionView {
     func hm_dequeueReusableCell<T: UICollectionViewCell>(cellClass: T.Type, indexPath: IndexPath) -> T {
         if let cell = self.dequeueReusableCell(withReuseIdentifier: T.hm_className, for: indexPath) as? T {
             return cell
-        } else {
-            return T()
         }
+        // Debug 下直接断言暴露未注册/类型不匹配，避免静默返回不在重用池中的 cell
+        assertionFailure("HMCoreKit: \(T.hm_className) dequeue 失败，请先调用 hm_registerCellClass/hm_registerCellNib 注册")
+        return T()
     }
 }

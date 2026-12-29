@@ -244,4 +244,18 @@ final class NSAttributedStringExtensionTest: XCTestCase {
 
         XCTAssertNil(result.attribute(.foregroundColor, at: 0, effectiveRange: nil))
     }
+
+    // MARK: - 越界 range 防御
+
+    func testAddAttribute_outOfBoundsRange_isIgnored() {
+        let text = NSAttributedString(string: "abc")
+        let result = text.hm_addAttribute(
+            ranges: [NSRange(location: 100, length: 5), NSRange(location: 0, length: 1)],
+            attributes: [.foregroundColor: UIColor.red])
+
+        // 越界 range 被跳过，合法 range 正常生效，不抛异常
+        let color = result.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor
+        XCTAssertEqual(color, UIColor.red)
+        XCTAssertEqual(result.string, "abc")
+    }
 }

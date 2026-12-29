@@ -152,16 +152,28 @@ public extension UIViewController {
         if let popoverPresentationVC = popoverContent.popoverPresentationController {
             popoverPresentationVC.sourceView = view
             popoverPresentationVC.sourceRect = CGRect(origin: sourcePoint, size: .zero)
-            popoverPresentationVC.delegate = delegate ?? self
+            if let delegate = delegate {
+                popoverPresentationVC.delegate = delegate
+            } else {
+                // 未传 delegate 时使用内置实现，保证 iPhone 上也以 popover 形式弹出；
+                // delegate 是 weak，通过关联对象保活
+                let fallback = HMPopoverFallbackDelegate()
+                objc_setAssociatedObject(popoverContent, &hmPopoverFallbackDelegateKey, fallback, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+                popoverPresentationVC.delegate = fallback
+            }
         }
 
         present(popoverContent, animated: animated, completion: completion)
     }
 }
 
-extension UIViewController: @retroactive UIAdaptivePresentationControllerDelegate {}
-extension UIViewController: @retroactive UIPopoverPresentationControllerDelegate {
-    public func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle {
+// 不再给 UIViewController 全局添加 UIPopoverPresentationControllerDelegate 协议：
+// 那会改变整个 App（含第三方 SDK）所有 modal 的自适应行为
+private var hmPopoverFallbackDelegateKey: UInt8 = 0
+
+private final class HMPopoverFallbackDelegate: NSObject, UIPopoverPresentationControllerDelegate {
+    func adaptivePresentationStyle(for controller: UIPresentationController,
+                                   traitCollection: UITraitCollection) -> UIModalPresentationStyle {
         return .popover
     }
 }
