@@ -11,7 +11,19 @@ import UIKit
 
 final class BlockButtonTest: XCTestCase {
 
+    // 无宿主单元测试中没有运行中的 UIApplication，sendActions(for:) 不会分发事件，
+    // 行为验证直接调用 @objc 方法，事件与方法名的绑定用 actions(forTarget:forControlEvent:) 断言
+
     // MARK: - 初始化
+
+    func testDefaultInit_registersTargetActions() {
+        let button = BlockButton()
+        XCTAssertTrue(button.actions(forTarget: button, forControlEvent: .touchUpInside)?.contains("didPressed:") == true)
+        XCTAssertTrue(button.actions(forTarget: button, forControlEvent: .touchDown)?.contains("highlight") == true)
+        XCTAssertTrue(button.actions(forTarget: button, forControlEvent: .touchDragEnter)?.contains("highlight") == true)
+        XCTAssertTrue(button.actions(forTarget: button, forControlEvent: .touchUpOutside)?.contains("unhighlight") == true)
+        XCTAssertTrue(button.actions(forTarget: button, forControlEvent: .touchCancel)?.contains("unhighlight") == true)
+    }
 
     func testDefaultInit_hasZeroFrameAndTitleColors() {
         let button = BlockButton()
@@ -25,20 +37,20 @@ final class BlockButtonTest: XCTestCase {
         XCTAssertEqual(button.frame, CGRect(x: 1, y: 2, width: 30, height: 40))
     }
 
-    func testInitWithFrameComponentsAndAction_keepsAction() {
+    func testInitWithFrameComponentsAndAction_firesActionWhenPressed() {
         var invoked = false
         let button = BlockButton(x: 0, y: 0, w: 10, h: 10, action: { _ in invoked = true })
 
-        button.sendActions(for: .touchUpInside)
+        button.didPressed(button)
 
         XCTAssertTrue(invoked)
     }
 
-    func testInitWithAction_keepsAction() {
+    func testInitWithAction_firesActionWhenPressed() {
         var invoked = false
         let button = BlockButton(action: { _ in invoked = true })
 
-        button.sendActions(for: .touchUpInside)
+        button.didPressed(button)
 
         XCTAssertTrue(invoked)
     }
@@ -52,7 +64,7 @@ final class BlockButtonTest: XCTestCase {
         var received: BlockButton?
         let button = BlockButton(frame: .zero) { received = $0 }
 
-        button.sendActions(for: .touchUpInside)
+        button.didPressed(button)
 
         XCTAssertTrue(received === button)
     }
@@ -65,7 +77,7 @@ final class BlockButtonTest: XCTestCase {
         let button = BlockButton(action: { _ in firstInvoked = true })
 
         button.addAction { _ in secondInvoked = true }
-        button.sendActions(for: .touchUpInside)
+        button.didPressed(button)
 
         XCTAssertFalse(firstInvoked)
         XCTAssertTrue(secondInvoked)
@@ -120,14 +132,14 @@ final class BlockButtonTest: XCTestCase {
         XCTAssertNil(button.highlightLayer)
     }
 
-    func testTouchDownAndUp_togglesHighlightLayer() {
+    func testHighlightAndUnhighlight_togglesHighlightLayer() {
         let button = BlockButton(frame: CGRect(x: 0, y: 0, width: 50, height: 20))
         button.action = { _ in }
 
-        button.sendActions(for: .touchDown)
+        button.highlight()
         XCTAssertNotNil(button.highlightLayer)
 
-        button.sendActions(for: .touchUpInside)
+        button.unhighlight()
         XCTAssertNil(button.highlightLayer)
     }
 }

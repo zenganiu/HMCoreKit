@@ -33,10 +33,18 @@ final class UIViewTransformTest: XCTestCase {
         XCTAssertFalse(CATransform3DEqualToTransform(view.layer.transform, CATransform3DIdentity))
     }
 
-    func testRotationY_usesPerspective() {
+    func testRotationY_zeroAngle_keepsPerspective() {
+        let view = UIView()
+        view.hm_rotationY(0)
+        XCTAssertEqual(view.layer.transform.m34, -0.001, accuracy: 0.000001)
+    }
+
+    func testRotationY_perspectiveIsScaledByCosine() {
         let view = UIView()
         view.hm_rotationY(90)
-        XCTAssertEqual(view.layer.transform.m34, -0.001, accuracy: 0.000001)
+        // CATransform3DRotate 会把透视项一并旋转：m34' = m34 * cosθ，并非恒等于 -0.001
+        let expected = -0.001 * cos(90.0 * Double.pi / 180)
+        XCTAssertEqual(view.layer.transform.m34, expected, accuracy: 0.000001)
     }
 
     // MARK: - hm_rotationZ
@@ -55,7 +63,9 @@ final class UIViewTransformTest: XCTestCase {
         let view = UIView()
         view.hm_rotation(x: 10, y: 20, z: 30)
         XCTAssertFalse(CATransform3DEqualToTransform(view.layer.transform, CATransform3DIdentity))
-        XCTAssertEqual(view.layer.transform.m34, -0.001, accuracy: 0.000001)
+        // x/y 两次旋转都会作用于 m34：m34' = m34 * cos(x) * cos(y)，z 轴旋转不影响 m34
+        let expected = -0.001 * cos(10.0 * Double.pi / 180) * cos(20.0 * Double.pi / 180)
+        XCTAssertEqual(view.layer.transform.m34, expected, accuracy: 0.000001)
     }
 
     func testRotation_allZero_keepsIdentityRotationWithPerspective() {

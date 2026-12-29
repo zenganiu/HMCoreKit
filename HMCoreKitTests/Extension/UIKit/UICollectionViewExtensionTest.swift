@@ -9,9 +9,9 @@ import XCTest
 import UIKit
 @testable import HMCoreKit
 
-private final class HMTestCollectionCell: UICollectionViewCell {}
-private final class HMTestCollectionHeader: UICollectionReusableView {}
-private final class HMTestCollectionFooter: UICollectionReusableView {}
+final class HMTestCollectionCell: UICollectionViewCell {}
+final class HMTestCollectionHeader: UICollectionReusableView {}
+final class HMTestCollectionFooter: UICollectionReusableView {}
 
 private final class HMCollectionDataSource: NSObject, UICollectionViewDataSource {
     func numberOfSections(in collectionView: UICollectionView) -> Int { 1 }
@@ -47,6 +47,10 @@ final class UICollectionViewExtensionTest: XCTestCase {
             collectionView.dataSource = dataSource
             collectionView.hm_registerCellClass(HMTestCollectionCell.self)
             collectionView.reloadData()
+            // 无 window 的测试宿主中 reloadData 不会自动布局，collection view 仍是 0 个 section；
+            // 手动 dequeue supplementary view 时 UIKit 会请求布局属性，0 section 会直接抛异常崩溃。
+            // flow layout 默认 header/footerReferenceSize 为 .zero，布局不会反向请求 supplementary dataSource，安全。
+            collectionView.layoutIfNeeded()
         }
         return collectionView
     }

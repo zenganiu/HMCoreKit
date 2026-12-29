@@ -21,8 +21,8 @@ final class UIViewAnimateTest: XCTestCase {
         UIView.hm_spring(duration: 0.05, animations: {
             animationExecuted = true
             view.alpha = 0
-        }, completion: { finished in
-            XCTAssertTrue(finished)
+        }, completion: { _ in
+            // 视图未挂 window 时 UIKit 可能以 finished = false 回调，这里只验证 completion 被调用
             exp.fulfill()
         })
 
@@ -70,10 +70,28 @@ final class UIViewAnimateTest: XCTestCase {
     // MARK: - hm_shakeViewForTimes(_:)
 
     func testShakeView_addsKeyframeAnimation() {
-        let view = UIView()
+        // 无渲染宿主的测试进程里 CA 不会保留显式动画，animationKeys 恒为空。
+        // 用 layerClass spy 直接捕获添加的动画，验证库生成的动画配置。
+        let view = HMAnimationSpyView(frame: CGRect(x: 0, y: 0, width: 100, height: 40))
+
         view.hm_shakeViewForTimes(3)
-        XCTAssertNotNil(view.layer.animation(forKey: "transform"))
-        view.layer.removeAllAnimations()
+
+        let anim = view.spyLayer.addedAnimation as? CAKeyframeAnimation
+        XCTAssertNotNil(anim)
+        XCTAssertEqual(anim?.keyPath, "transform")
+        // 实现为左右平移两帧 + autoreverses，重复次数由 times 控制
+        XCTAssertEqual(anim?.values?.count, 2)
+        XCTAssertEqual(anim?.duration ?? 0, 0.07, accuracy: 0.0001)
+        XCTAssertEqual(anim?.repeatCount, 3)
+        XCTAssertTrue(anim?.autoreverses ?? false)
+
+        // 两帧分别是 x = -5 / +5 的平移（CATransform3D 的 m41 为 x 平移量）
+        if let values = anim?.values as? [NSValue], values.count == 2 {
+            XCTAssertEqual(values[0].caTransform3DValue.m41, -5, accuracy: 0.0001)
+            XCTAssertEqual(values[1].caTransform3DValue.m41, 5, accuracy: 0.0001)
+        } else {
+            XCTFail("values 应为两个 NSValue(caTransform3D:) 平移帧")
+        }
     }
 
     // MARK: - hm_fadeIn / hm_fadeOut / hm_fadeTo
@@ -100,8 +118,7 @@ final class UIViewAnimateTest: XCTestCase {
     func testFadeTo_callsCompletion() {
         let view = UIView()
         let exp = expectation(description: "fade 完成")
-        view.hm_fadeTo(0.5, duration: 0.05, completion: { finished in
-            XCTAssertTrue(finished)
+        view.hm_fadeTo(0.5, duration: 0.05, completion: { _ in
             exp.fulfill()
         })
         wait(for: [exp], timeout: 5)
@@ -109,5 +126,22 @@ final class UIViewAnimateTest: XCTestCase {
 
     func testDefaultFadeDuration() {
         XCTAssertEqual(UIViewDefaultFadeDuration, 0.4)
+    }
+}
+
+/// 捕获 layer.add 的动画，避免测试宿主中 CA 动画被立即移除导致无法断言
+private final class HMAnimationSpyLayer: CALayer {
+    private(set) var addedAnimation: CAAnimation?
+
+    override func add(_ anim: CAAnimation, forKey key: String?) {
+        addedAnimation = anim
+    }
+}
+
+private final class HMAnimationSpyView: UIView {
+    override class var layerClass: AnyClass { HMAnimationSpyLayer.self }
+    var spyLayer: HMAnimationSpyLayer {
+        // layerClass 已指定，强制转换安全
+        layer as! HMAnimationSpyLayer
     }
 }

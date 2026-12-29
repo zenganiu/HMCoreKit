@@ -61,6 +61,8 @@ final class UILabelExtensionTest: XCTestCase {
     func testGetEstimatedSize_limitedWidth() {
         let label = UILabel(text: String(repeating: "hello ", count: 40))
         label.font = .systemFont(ofSize: 17)
+        // 默认 numberOfLines = 1 时 sizeThatFits 不会换行，宽度限制不生效；多行才能验证收窄逻辑
+        label.numberOfLines = 0
         let narrow = label.hm_getEstimatedSize(100, height: 10_000)
         let wide = label.hm_getEstimatedSize(10_000, height: 10_000)
         XCTAssertLessThanOrEqual(narrow.width, 100)

@@ -244,7 +244,8 @@ final class DateExtensionTest: XCTestCase {
     func testNanosecond_setAndGet() {
         var date = makeDate()
         date.hm_nanosecond = 123_456_789
-        XCTAssertEqual(date.hm_nanosecond, 123_456_789, accuracy: 1)
+        // Date 以 Double 秒存储，当前时间戳下精度约 0.24µs，纳秒分量存在数百 ns 的量化误差
+        XCTAssertEqual(date.hm_nanosecond, 123_456_789, accuracy: 1000)
     }
 
     func testNanosecond_setOutOfRange_keepsOriginal() {

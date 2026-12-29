@@ -9,8 +9,8 @@ import XCTest
 import UIKit
 @testable import HMCoreKit
 
-private final class HMTestTableCell: UITableViewCell {}
-private final class HMTestTableHeaderFooter: UITableViewHeaderFooterView {}
+final class HMTestTableCell: UITableViewCell {}
+final class HMTestTableHeaderFooter: UITableViewHeaderFooterView {}
 
 private final class HMTableDataSource: NSObject, UITableViewDataSource {
     var rowsPerSection: [Int] = [1, 1, 1]
@@ -36,6 +36,8 @@ final class UITableViewExtensionTest: XCTestCase {
             dataSource = HMTableDataSource()
             dataSource.rowsPerSection = rowsPerSection
             tableView.dataSource = dataSource
+            // reloadSections/reloadRows 会同步触发 cellForRow，必须先注册 cell
+            tableView.hm_registerCellClass(HMTestTableCell.self)
             tableView.reloadData()
         }
         return tableView
@@ -73,8 +75,13 @@ final class UITableViewExtensionTest: XCTestCase {
         XCTAssertEqual(makeTableView(rowsPerSection: [3]).hm_lastSection, 0)
     }
 
-    func testLastSection_noData_returnsNil() {
-        XCTAssertNil(makeTableView(withDataSource: false).hm_lastSection)
+    func testLastSection_noDataSource_usesSystemDefaultSingleSection() {
+        // UITableView 没有 dataSource 时 numberOfSections 默认为 1，因此 hm_lastSection 为 0
+        XCTAssertEqual(makeTableView(withDataSource: false).hm_lastSection, 0)
+    }
+
+    func testLastSection_zeroSectionsFromDataSource_returnsNil() {
+        XCTAssertNil(makeTableView(rowsPerSection: []).hm_lastSection)
     }
 
     // MARK: - hm_lastSectionWithRows

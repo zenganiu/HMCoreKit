@@ -8,7 +8,7 @@
 import XCTest
 @testable import HMCoreKit
 
-private final class HMObserverProbe: NSObject {
+final class HMObserverProbe: NSObject {
     var received = 0
 }
 
@@ -48,7 +48,7 @@ final class NSObjectExtensionTest: XCTestCase {
     }
 }
 
-private extension HMObserverProbe {
+extension HMObserverProbe {
     @objc func increase() {
         received += 1
     }

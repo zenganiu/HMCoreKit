@@ -150,11 +150,14 @@ final class NSAttributedStringExtensionTest: XCTestCase {
     }
 
     func testConvenienceInit_defaultsAreSystemFontAndBlack() {
-        let attributed = NSAttributedString(string: "abc")
+        // 注意：NSAttributedString(string:) 会命中系统无属性初始化器而不是本库的便利初始化器，
+        // 验证默认值必须显式带上 font: 或 textColor: 标签
+        let withDefaultColor = NSAttributedString(string: "abc", font: .systemFont(ofSize: 17))
+        XCTAssertEqual(withDefaultColor.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, .black)
 
-        XCTAssertEqual(attributed.attribute(.font, at: 0, effectiveRange: nil) as? UIFont,
+        let withDefaultFont = NSAttributedString(string: "abc", textColor: .black)
+        XCTAssertEqual(withDefaultFont.attribute(.font, at: 0, effectiveRange: nil) as? UIFont,
                        UIFont.systemFont(ofSize: 17))
-        XCTAssertEqual(attributed.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, .black)
     }
 
     // MARK: - hm_height(maxWidth:) / hm_width(maxHeight:)

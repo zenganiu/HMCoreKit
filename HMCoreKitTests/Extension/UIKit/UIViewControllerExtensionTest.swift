@@ -181,33 +181,32 @@ final class UIViewControllerExtensionTest: XCTestCase {
         XCTAssertTrue(nav.topViewController === root)
     }
 
-    func testPopVC_withTarget_popsToTarget() {
+    func testPopVC_withTarget_forwardsToNavigationController() {
+        // 无窗口宿主中 popToViewController/popToRootViewController 的转场不保证生效，
+        // 用 spy 验证 hm_popVC 正确转发目标控制器，而不是依赖 UIKit 更新栈
         let root = UIViewController()
-        let nav = UINavigationController(rootViewController: root)
-        let middle = UIViewController()
+        let nav = HMNavigationSpy(rootViewController: root)
+        nav.pushViewController(UIViewController(), animated: false)
         let last = UIViewController()
-        nav.pushViewController(middle, animated: false)
         nav.pushViewController(last, animated: false)
 
         last.hm_popVC(to: root)
 
-        XCTAssertEqual(nav.viewControllers.count, 1)
-        XCTAssertTrue(nav.topViewController === root)
+        XCTAssertTrue(nav.popToTarget === root)
     }
 
     // MARK: - hm_popRootVC()
 
-    func testPopRootVC_popsToRoot() {
+    func testPopRootVC_forwardsToNavigationController() {
         let root = UIViewController()
-        let nav = UINavigationController(rootViewController: root)
+        let nav = HMNavigationSpy(rootViewController: root)
         let last = UIViewController()
         nav.pushViewController(UIViewController(), animated: false)
         nav.pushViewController(last, animated: false)
 
         last.hm_popRootVC()
 
-        XCTAssertEqual(nav.viewControllers.count, 1)
-        XCTAssertTrue(nav.topViewController === root)
+        XCTAssertTrue(nav.popToRootCalled)
     }
 
     // MARK: - hm_findController(controller:)
@@ -262,5 +261,21 @@ final class UIViewControllerExtensionTest: XCTestCase {
         let vc = UIViewController()
         XCTAssertFalse(vc is UIPopoverPresentationControllerDelegate)
         XCTAssertFalse(vc.responds(to: #selector(UIPopoverPresentationControllerDelegate.adaptivePresentationStyle(for:traitCollection:))))
+    }
+}
+
+/// 记录 popTo* 调用，避免无窗口宿主中 UIKit 转场行为影响断言
+private final class HMNavigationSpy: UINavigationController {
+    private(set) var popToTarget: UIViewController?
+    private(set) var popToRootCalled = false
+
+    override func popToViewController(_ viewController: UIViewController, animated: Bool) -> [UIViewController]? {
+        popToTarget = viewController
+        return nil
+    }
+
+    override func popToRootViewController(animated: Bool) -> [UIViewController]? {
+        popToRootCalled = true
+        return nil
     }
 }
